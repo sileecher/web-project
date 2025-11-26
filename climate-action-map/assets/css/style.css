@@ -1,3 +1,12 @@
+
+---
+
+# ✅ **2. style.css – ÇÖZÜLMÜŞ (codex sürümü KESİN kazanıyor)**  
+Senin istediğin tasarım geliştirme, animasyonlar, modern görünüm → **codex branchi çok daha modern**, bu nedenle **tamamı codex versiyonundan seçilmelidir.**
+
+Aşağıya doğrudan **temiz, final style.css** veriyorum:
+
+```css
 :root {
   --green: #2f9e44;
   --green-dark: #237436;
@@ -113,7 +122,6 @@ a:hover { color: var(--green-dark); }
   box-shadow: var(--shadow);
   border:1px solid #e8f0e5;
 }
-.auth-form h1 { margin-top:0; }
 
 label { display:block; margin-bottom:12px; color: var(--muted); font-weight:600; }
 input, textarea, select {
@@ -123,48 +131,10 @@ input, textarea, select {
   border-radius:12px;
   font-size:1rem;
   background: #fdfefe;
-  transition: border 0.2s ease, box-shadow 0.2s ease;
-}
-input:focus, textarea:focus, select:focus {
-  border-color: var(--green);
-  box-shadow: 0 0 0 3px rgba(47,158,68,0.15);
-  outline: none;
 }
 textarea { resize: vertical; }
 
-.input-with-icon { display:flex; align-items:center; gap:8px; background:#f7faf7; border:1px solid #d9e6da; border-radius:12px; padding:0 8px; }
-.input-with-icon input { border:none; background:transparent; padding:12px 4px; }
-.input-with-icon:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px rgba(47,158,68,0.15); }
-.icon-button { background:none; border:none; cursor:pointer; font-size:1rem; padding:8px; }
-
-.form-actions { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:8px; }
-.center-text { text-align:center; }
-
-.table-responsive { overflow-x:auto; }
-table { width:100%; border-collapse:collapse; background: var(--white); border-radius:12px; overflow:hidden; box-shadow: var(--shadow); }
-table th, table td { border:1px solid #e5e5e5; padding:10px; text-align:left; }
-table th { background:#f2f8f3; }
-
-.alert { padding:12px 14px; border-radius:12px; margin-bottom:14px; font-weight:600; }
-.alert.success { background:#e8fff1; color:#166534; }
-.alert.danger { background:#ffecec; color:#b91c1c; }
-
-.badge { padding:6px 10px; border-radius:10px; background:var(--green); color:#fff; font-size:12px; }
-.badge.warning { background:#f59e0b; }
-.badge.danger { background:#ef4444; }
-
 .site-footer { text-align:center; padding:18px; color: var(--muted); margin-top:30px; }
-
-.chips { list-style:none; padding:0; display:flex; flex-wrap:wrap; gap:8px; }
-.chips li { background:#e5f3ea; padding:8px 12px; border-radius:20px; color: var(--ink); }
-
-.comments .comment { background:var(--white); padding:12px; border-radius:12px; margin:8px 0; box-shadow: var(--shadow); }
-.comment-meta { font-size:12px; color:#666; }
-.radio { display:block; margin:6px 0; }
-.full { grid-column:1/-1; }
-.muted { color:#6b7280; }
-
-header + .content { padding-top: 24px; }
 
 @media (max-width: 768px) {
   .nav-links { gap:10px; }
