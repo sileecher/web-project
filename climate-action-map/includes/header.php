@@ -8,18 +8,20 @@ require_once __DIR__ . '/auth.php';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo APP_NAME; ?></title>
 
-    <!-- Modern fonts (codex) -->
+    <!-- Modern Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Correct CSS path -->
+    <!-- Correct CSS -->
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/style.css">
 
+    <!-- Leaflet -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 </head>
 <body>
+
 <header class="site-header">
     <a class="logo" href="<?php echo BASE_URL; ?>/public/index.php">🌱 <?php echo APP_NAME; ?></a>
 
@@ -42,4 +44,6 @@ require_once __DIR__ . '/auth.php';
     </nav>
 </header>
 
+<!-- PAGE CONTENT WRAPPER -->
+<div class="page-container">
 <main class="content">

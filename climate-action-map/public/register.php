@@ -1,4 +1,5 @@
 <?php
+$authPage = true;
 require_once __DIR__ . '/../includes/header.php';
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/cities.php';
@@ -49,61 +50,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
-<section class="auth-form">
-    <h1>Sign Up</h1>
+<section class="auth-wrapper">
+    <div class="auth-card">
+        <h1>Sign Up</h1>
 
-    <?php if ($error): ?>
-        <div class="alert danger"><?php echo htmlspecialchars($error); ?></div>
-    <?php endif; ?>
+        <?php if ($error): ?><div class="alert danger"><?php echo htmlspecialchars($error); ?></div><?php endif; ?>
+        <?php if ($success): ?><div class="alert success"><?php echo htmlspecialchars($success); ?></div><?php endif; ?>
 
-    <?php if ($success): ?>
-        <div class="alert success"><?php echo htmlspecialchars($success); ?></div>
-    <?php endif; ?>
+        <form method="POST" onsubmit="return validateRegister();">
+            <label>Name
+                <input type="text" name="name" required>
+            </label>
 
-    <form method="POST" action="<?php echo BASE_URL; ?>/public/register.php" onsubmit="return validateRegister();">
+            <label>Email
+                <input type="email" name="email" required>
+            </label>
 
-        <label>Name
-            <input type="text" name="name" required>
-        </label>
+            <label>City
+                <input type="text" name="city" id="city-input" placeholder="Start typing your city…">
+                <ul id="city-dropdown" class="dropdown"></ul>
+            </label>
 
-        <label>Email
-            <input type="email" name="email" required>
-        </label>
+            <label>Bio (optional)
+                <textarea name="bio" rows="2"></textarea>
+            </label>
 
-        <label>City
-            <input type="text" name="city" list="city-list" placeholder="Start typing your city">
-            <datalist id="city-list">
-                <?php foreach ($cities as $c): ?>
-                    <option value="<?php echo htmlspecialchars($c); ?>"></option>
-                <?php endforeach; ?>
-            </datalist>
-        </label>
+            <label>Password
+                <div class="input-with-icon">
+                    <input type="password" name="password" required>
+                    <button type="button" class="icon-button" data-toggle="password">👁</button>
+                </div>
+            </label>
 
-        <label>Bio <span class="muted">(optional)</span>
-            <textarea name="bio" rows="2"></textarea>
-        </label>
+            <label>Confirm Password
+                <div class="input-with-icon">
+                    <input type="password" name="confirm" required>
+                    <button type="button" class="icon-button" data-toggle="password">👁</button>
+                </div>
+            </label>
 
-        <label class="password-field">Password
-            <div class="input-with-icon">
-                <input type="password" name="password" required minlength="6">
-                <button type="button" class="icon-button" data-toggle="password">👁</button>
-            </div>
-        </label>
+            <button class="btn full" type="submit">Create Account</button>
+        </form>
 
-        <label class="password-field">Confirm Password
-            <div class="input-with-icon">
-                <input type="password" name="confirm" required minlength="6">
-                <button type="button" class="icon-button" data-toggle="password">👁</button>
-            </div>
-        </label>
-
-        <button class="btn full-width" type="submit">Create Account</button>
-    </form>
-
-    <p class="center-text">
-        Already registered? 
-        <a href="<?php echo BASE_URL; ?>/public/login.php">Login</a>
-    </p>
+        <p class="center">Already registered? <a href="<?php echo BASE_URL; ?>/public/login.php">Login</a></p>
+    </div>
 </section>
+
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

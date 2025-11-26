@@ -1,4 +1,5 @@
 <?php
+$authPage = true;
 require_once __DIR__ . '/../includes/header.php';
 require_once __DIR__ . '/../includes/auth.php';
 
@@ -16,34 +17,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
-<section class="auth-form">
-    <h1>Login</h1>
+<section class="auth-wrapper">
+    <div class="auth-card">
+        <h1>Login</h1>
 
-    <?php if ($error): ?>
-        <div class="alert danger"><?php echo htmlspecialchars($error); ?></div>
-    <?php endif; ?>
+        <?php if ($error): ?><div class="alert danger"><?php echo htmlspecialchars($error); ?></div><?php endif; ?>
 
-    <form method="POST" action="<?php echo BASE_URL; ?>/public/login.php" onsubmit="return validateLogin();">
+        <form method="POST" onsubmit="return validateLogin();">
+            <label>Email
+                <input type="email" name="email" required>
+            </label>
 
-        <label>Email
-            <input type="email" name="email" required>
-        </label>
+            <label>Password
+                <div class="input-with-icon">
+                    <input type="password" name="password" required>
+                    <button type="button" class="icon-button" data-toggle="password">👁</button>
+                </div>
+            </label>
 
-        <label class="password-field">Password
-            <div class="input-with-icon">
-                <input type="password" name="password" required>
-                <button type="button" class="icon-button" data-toggle="password">👁</button>
-            </div>
-        </label>
+            <button class="btn full" type="submit">Login</button>
 
-        <div class="form-actions">
-            <button class="btn" type="submit">Login</button>
-            <a class="link" href="<?php echo BASE_URL; ?>/public/reset_password.php">Forgot password?</a>
-        </div>
+            <p><a href="#">Forgot password?</a></p>
+        </form>
 
-    </form>
-
-    <p>No account? <a href="<?php echo BASE_URL; ?>/public/register.php">Sign up</a></p>
+        <p class="center">No account? <a href="<?php echo BASE_URL; ?>/public/register.php">Sign up</a></p>
+    </div>
 </section>
+
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
