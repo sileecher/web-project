@@ -1,7 +1,10 @@
 </main>
 <footer class="site-footer">
-    <p>&copy; <?php echo date('Y'); ?> Climate Action & Participation Map. Built for CENG361.</p>
+    <p>&copy; <?php echo date('Y'); ?> Climate Action & Participation Map.</p>
 </footer>
-<script src="/assets/js/main.js"></script>
+
+<!-- Correct JS path using BASE_URL -->
+<script src="<?php echo BASE_URL; ?>/assets/js/main.js"></script>
+
 </body>
 </html>

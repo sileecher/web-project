@@ -17,14 +17,14 @@ function isAdmin(): bool {
 
 function requireLogin() {
     if (!isLoggedIn()) {
-        header('Location: /public/login.php?msg=Please+login');
+        header('Location: ' . BASE_URL . '/public/login.php?msg=Please+login');
         exit;
     }
 }
 
 function requireAdmin() {
     if (!isAdmin()) {
-        header('Location: /public/login.php?msg=Admin+access+required');
+        header('Location: ' . BASE_URL . '/public/login.php?msg=Admin+access+required');
         exit;
     }
 }

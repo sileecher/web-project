@@ -1,9 +1,9 @@
-// Basic client-side helpers for common forms
 function validateRegister() {
     const name = document.querySelector('input[name="name"]').value.trim();
     const email = document.querySelector('input[name="email"]').value.trim();
     const pwd = document.querySelector('input[name="password"]').value;
     const confirm = document.querySelector('input[name="confirm"]').value;
+
     if (!name || !email) {
         alert('Name and email are required');
         return false;
@@ -26,6 +26,7 @@ function validateRegister() {
 function validateLogin() {
     const email = document.querySelector('input[name="email"]').value.trim();
     const pwd = document.querySelector('input[name="password"]').value;
+
     if (!email || !pwd) {
         alert('Email and password are required');
         return false;
@@ -44,6 +45,41 @@ function attachAutoResizeTextareas() {
     });
 }
 
+/* --------- codex: new features --------- */
+
+function initPasswordToggles() {
+    document.querySelectorAll('[data-toggle="password"]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const input = btn.parentElement.querySelector('input');
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            btn.textContent = isHidden ? '🙈' : '👁';
+        });
+    });
+}
+
+function initAnimatedCards() {
+    document.querySelectorAll('.card').forEach((card) => {
+        card.addEventListener('mouseenter', () => card.classList.add('elevated'));
+        card.addEventListener('mouseleave', () => card.classList.remove('elevated'));
+    });
+}
+
+function initSmoothScroll() {
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener('click', (e) => {
+            const target = document.querySelector(anchor.getAttribute('href'));
+            if (target) {
+                e.preventDefault();
+                target.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     attachAutoResizeTextareas();
+    initPasswordToggles();
+    initAnimatedCards();
+    initSmoothScroll();
 });
