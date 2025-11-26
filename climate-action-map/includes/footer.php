@@ -1,11 +1,11 @@
 </main>
-</div> <!-- page-container -->
+</div> <!-- page-container (main branch) -->
 
 <footer class="site-footer">
     <p>&copy; <?php echo date('Y'); ?> Climate Action & Participation Map.</p>
 </footer>
 
-<!-- 🍃 Yaprak Animasyonu -->
+<!-- 🍃 Falling Leaves Animation (main branch feature) -->
 <script>
 for (let i = 0; i < 18; i++) {
   const leaf = document.createElement("div");

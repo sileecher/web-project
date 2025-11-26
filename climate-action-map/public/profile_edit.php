@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $name = trim($_POST['name'] ?? '');
     $city = trim($_POST['city'] ?? '');
-    $bio = trim($_POST['bio'] ?? '');
+    $bio  = trim($_POST['bio'] ?? '');
 
     if ($name) {
         $stmt = $pdo->prepare("
@@ -25,9 +25,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ");
         $stmt->execute([$name, $city, $bio, $user['id']]);
 
+        // Update session
         $_SESSION['user']['name'] = $name;
         $_SESSION['user']['city'] = $city;
-        $_SESSION['user']['bio'] = $bio;
+        $_SESSION['user']['bio']  = $bio;
 
         $message = 'Profile updated';
     }

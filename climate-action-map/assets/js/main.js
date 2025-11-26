@@ -1,3 +1,7 @@
+/* ============================================================
+   FORM VALIDATION
+============================================================ */
+
 function validateRegister() {
     const name = document.querySelector('input[name="name"]').value.trim();
     const email = document.querySelector('input[name="email"]').value.trim();
@@ -34,6 +38,10 @@ function validateLogin() {
     return true;
 }
 
+/* ============================================================
+   TEXTAREA AUTO-RESIZE
+============================================================ */
+
 function attachAutoResizeTextareas() {
     document.querySelectorAll('textarea').forEach((area) => {
         const resize = () => {
@@ -45,7 +53,9 @@ function attachAutoResizeTextareas() {
     });
 }
 
-/* --------- codex: new features --------- */
+/* ============================================================
+   PASSWORD TOGGLE
+============================================================ */
 
 function initPasswordToggles() {
     document.querySelectorAll('[data-toggle="password"]').forEach((btn) => {
@@ -58,12 +68,20 @@ function initPasswordToggles() {
     });
 }
 
+/* ============================================================
+   CARD HOVER ANIMATIONS
+============================================================ */
+
 function initAnimatedCards() {
     document.querySelectorAll('.card').forEach((card) => {
         card.addEventListener('mouseenter', () => card.classList.add('elevated'));
         card.addEventListener('mouseleave', () => card.classList.remove('elevated'));
     });
 }
+
+/* ============================================================
+   SMOOTH SCROLL LINKS
+============================================================ */
 
 function initSmoothScroll() {
     document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
@@ -77,16 +95,70 @@ function initSmoothScroll() {
     });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    attachAutoResizeTextareas();
-    initPasswordToggles();
-    initAnimatedCards();
-    initSmoothScroll();
-});
+/* ============================================================
+   FALLING LEAVES • Codex Version
+============================================================ */
 
-document.addEventListener("DOMContentLoaded", () => {
-    // hero içerisine ekstra küçük hareketli noktalar ekleyelim
+function initFallingLeaves() {
+    const container = document.getElementById('leaf-layer');
+    if (!container) return;
+
+    const leafTypes = ['🍂', '🍃', '🍁'];
+
+    const spawnLeaf = () => {
+        const leaf = document.createElement('span');
+        leaf.className = 'leaf';
+        leaf.textContent = leafTypes[Math.floor(Math.random() * leafTypes.length)];
+
+        const startLeft = Math.random() * 100;
+        const drift = (Math.random() * 40 - 20) + 'vw';
+        const rotation = (Math.random() * 260 - 130) + 'deg';
+        const size = 14 + Math.random() * 10;
+
+        leaf.style.left = startLeft + 'vw';
+        leaf.style.fontSize = size + 'px';
+        leaf.style.setProperty('--x-move', drift);
+        leaf.style.setProperty('--rot', rotation);
+
+        const duration = 8 + Math.random() * 8;
+        leaf.style.animationDuration = duration + 's';
+
+        container.appendChild(leaf);
+        setTimeout(() => container.removeChild(leaf), duration * 1000);
+    };
+
+    for (let i = 0; i < 12; i++) {
+        setTimeout(spawnLeaf, i * 600);
+    }
+    setInterval(spawnLeaf, 1500);
+}
+
+/* ============================================================
+   CITY AUTOCOMPLETE (datalist filtering)
+============================================================ */
+
+function initCityAutocomplete() {
+    const cityInput = document.querySelector('input[name="city"]');
+    const datalist = document.getElementById('city-list');
+
+    if (!cityInput || !datalist) return;
+
+    cityInput.addEventListener('input', () => {
+        const filter = cityInput.value.toLowerCase();
+        datalist.querySelectorAll('option').forEach((opt) => {
+            opt.hidden = filter && !opt.value.toLowerCase().startsWith(filter);
+        });
+    });
+}
+
+/* ============================================================
+   HERO PARTICLE ANIMATION (from main branch)
+============================================================ */
+
+function initHeroParticles() {
     const hero = document.querySelector(".hero");
+    if (!hero) return;
+
     for (let i = 0; i < 10; i++) {
         const dot = document.createElement("div");
         dot.classList.add("particle");
@@ -95,10 +167,13 @@ document.addEventListener("DOMContentLoaded", () => {
         dot.style.animationDuration = (4 + Math.random() * 4) + "s";
         hero.appendChild(dot);
     }
-});
+}
 
-// --- CITY AUTOCOMPLETE ---
-document.addEventListener("DOMContentLoaded", () => {
+/* ============================================================
+   GOOGLE-LIKE DROPDOWN (main branch)
+============================================================ */
+
+function initModernCityDropdown() {
     const input = document.getElementById("city-input");
     const dropdown = document.getElementById("city-dropdown");
 
@@ -108,7 +183,6 @@ document.addEventListener("DOMContentLoaded", () => {
         "Adana", "Adıyaman", "Afyonkarahisar", "Ağrı", "Aksaray", "Amasya", "Ankara", "Antalya",
         "Ardahan", "Artvin", "Aydın", "Balıkesir", "Bartın", "Batman", "Bayburt", "Bilecik", "Bingöl",
         "Bitlis", "Bolu", "Burdur", "Bursa", "Çanakkale", "Çankırı", "Çorum", "Denizli"
-        // tüm şehirleri buraya ekleyebilirim istersen
     ];
 
     input.addEventListener("input", () => {
@@ -134,21 +208,24 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     document.addEventListener("click", (e) => {
-        if (!dropdown.contains(e.target) && e.target !== input) dropdown.classList.remove("show");
+        if (!dropdown.contains(e.target) && e.target !== input)
+            dropdown.classList.remove("show");
     });
-});
-
-
-function spawnLeaves() {
-    for (let i = 0; i < 20; i++) {
-        const leaf = document.createElement("div");
-        leaf.classList.add("leaf");
-        leaf.style.left = Math.random() * 100 + "vw";
-        leaf.style.animationDuration = (6 + Math.random() * 7) + "s";
-        leaf.style.opacity = 0.4 + Math.random() * 0.6;
-        document.body.appendChild(leaf);
-    }
 }
 
-document.addEventListener("DOMContentLoaded", spawnLeaves);
+/* ============================================================
+   COMBINED DOMContentLoaded
+============================================================ */
 
+document.addEventListener('DOMContentLoaded', () => {
+    attachAutoResizeTextareas();
+    initPasswordToggles();
+    initAnimatedCards();
+    initSmoothScroll();
+
+    initFallingLeaves();
+    initCityAutocomplete();
+
+    initHeroParticles();
+    initModernCityDropdown();
+});

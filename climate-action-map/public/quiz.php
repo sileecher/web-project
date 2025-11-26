@@ -13,7 +13,9 @@ $results = [];
 $score = 0;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
     foreach ($questions as $q) {
+
         $choice = $_POST['q' . $q['id']] ?? null;
 
         if ($choice) {
@@ -36,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $stmt = $pdo->prepare("
-    SELECT qa.*, qq.question_text, qq.correct_option, 
+    SELECT qa.*, qq.question_text, qq.correct_option,
            qq.option_a, qq.option_b, qq.option_c, qq.option_d
     FROM quiz_answers qa
     JOIN quiz_questions qq ON qa.question_id=qq.id
@@ -44,7 +46,7 @@ $stmt = $pdo->prepare("
     AND qa.answered_at = (
         SELECT MAX(qa2.answered_at)
         FROM quiz_answers qa2
-        WHERE qa2.user_id=qa.user_id 
+        WHERE qa2.user_id=qa.user_id
         AND qa2.question_id=qa.question_id
     )
     ORDER BY qa.question_id ASC
@@ -62,17 +64,20 @@ $score = array_sum(array_column($results, 'is_correct'));
     <?php endif; ?>
 
     <form method="POST" id="quiz-form">
+
         <?php foreach ($questions as $q): ?>
             <div class="card">
+
                 <p><strong><?php echo htmlspecialchars($q['question_text']); ?></strong></p>
 
                 <?php foreach (['A','B','C','D'] as $opt): ?>
                     <label class="radio">
                         <input type="radio" name="q<?php echo $q['id']; ?>" value="<?php echo $opt; ?>">
-                        <?php echo $opt; ?>) 
+                        <?php echo $opt; ?>)
                         <?php echo htmlspecialchars($q['option_' . strtolower($opt)]); ?>
                     </label>
                 <?php endforeach; ?>
+
             </div>
         <?php endforeach; ?>
 
@@ -86,7 +91,12 @@ $score = array_sum(array_column($results, 'is_correct'));
 
     <div class="table-responsive">
         <table>
-            <tr><th>Question</th><th>Your Answer</th><th>Correct</th><th>Status</th></tr>
+            <tr>
+                <th>Question</th>
+                <th>Your Answer</th>
+                <th>Correct</th>
+                <th>Status</th>
+            </tr>
 
             <?php foreach ($results as $r): ?>
                 <tr>

@@ -7,8 +7,3 @@ A 5–7 page PHP/MySQL project for CENG361 – Web Programming. It lets communit
 - MySQL/MariaDB
 - HTML5, CSS3
 - Vanilla JavaScript + Leaflet via CDN
-
-## Setup
-1. Import the database schema and seed data:
-   ```sql
-   SOURCE sql/schema.sql;

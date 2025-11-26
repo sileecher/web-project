@@ -5,6 +5,9 @@ require_once __DIR__ . '/../includes/db.php';
 $pdo = getPDO();
 $eventId = (int)($_GET['id'] ?? 0);
 
+/* -------------------------------------------------------
+   FETCH EVENT
+------------------------------------------------------- */
 $stmt = $pdo->prepare("
     SELECT e.*, u.name AS organizer, (e.capacity - COUNT(ep.id)) AS remaining
     FROM events e
@@ -22,6 +25,9 @@ if (!$event) {
     exit;
 }
 
+/* -------------------------------------------------------
+   PARTICIPANTS
+------------------------------------------------------- */
 $participants = $pdo->prepare("
     SELECT u.name 
     FROM event_participants ep 
@@ -31,6 +37,9 @@ $participants = $pdo->prepare("
 $participants->execute([$eventId]);
 $participantList = $participants->fetchAll();
 
+/* -------------------------------------------------------
+   COMMENTS
+------------------------------------------------------- */
 $comments = $pdo->prepare("
     SELECT c.*, u.name 
     FROM comments c 
@@ -41,18 +50,28 @@ $comments = $pdo->prepare("
 $comments->execute([$eventId]);
 $commentList = $comments->fetchAll();
 
+/* -------------------------------------------------------
+   CHECK JOIN STATUS
+------------------------------------------------------- */
 $alreadyJoined = false;
+
 if (isLoggedIn()) {
-    $check = $pdo->prepare("SELECT id FROM event_participants WHERE event_id=? AND user_id=?");
+    $check = $pdo->prepare("
+        SELECT id 
+        FROM event_participants 
+        WHERE event_id=? AND user_id=?
+    ");
     $check->execute([$eventId, currentUser()['id']]);
-    $alreadyJoined = (bool)$check->fetch();
+    $alreadyJoined = (bool) $check->fetch();
 }
 
 $flash = $_GET['msg'] ?? '';
 $error = $_GET['error'] ?? '';
 ?>
+
 <section>
     <h1><?php echo htmlspecialchars($event['title']); ?></h1>
+
     <p class="muted">
         <?php echo htmlspecialchars($event['type']); ?> •
         <?php echo htmlspecialchars($event['city']); ?> •
@@ -62,6 +81,7 @@ $error = $_GET['error'] ?? '';
     <div class="grid two-cols">
         <div>
             <p><?php echo nl2br(htmlspecialchars($event['description'])); ?></p>
+
             <p><strong>Address:</strong> <?php echo htmlspecialchars($event['address']); ?></p>
             <p><strong>Organizer:</strong> <?php echo htmlspecialchars($event['organizer']); ?></p>
             <p><strong>Remaining slots:</strong> <?php echo max(0, (int)$event['remaining']); ?> / <?php echo $event['capacity']; ?></p>
@@ -71,6 +91,7 @@ $error = $_GET['error'] ?? '';
             <?php endif; ?>
         </div>
 
+        <!-- participation card -->
         <div class="card">
             <h3>Participate</h3>
 
@@ -104,6 +125,8 @@ $error = $_GET['error'] ?? '';
     </div>
 </section>
 
+
+<!-- PARTICIPANTS -->
 <section>
     <h2>Participants (<?php echo count($participantList); ?>)</h2>
 
@@ -118,6 +141,8 @@ $error = $_GET['error'] ?? '';
     </ul>
 </section>
 
+
+<!-- COMMENTS -->
 <section>
     <h2>Comments</h2>
 
@@ -137,7 +162,6 @@ $error = $_GET['error'] ?? '';
                     By <?php echo htmlspecialchars($c['name']); ?>
                     on <?php echo date('M d, Y H:i', strtotime($c['created_at'])); ?>
                 </div>
-
                 <p><?php echo nl2br(htmlspecialchars($c['content'])); ?></p>
             </div>
         <?php endforeach; ?>
@@ -149,7 +173,11 @@ $error = $_GET['error'] ?? '';
 </section>
 
 <?php
+/* -------------------------------------------------------
+   HANDLE COMMENT SUBMIT
+------------------------------------------------------- */
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isLoggedIn()) {
+
     $content = trim($_POST['content'] ?? '');
 
     if ($content) {

@@ -1,16 +1,46 @@
-/* ---------------------------------------------------------
-   GLOBAL RESET & BASE
---------------------------------------------------------- */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+/* ============================================================
+   THEME A (MAIN SITE • Jungle Gradient • Cards • Hero)
+   ============================================================ */
+
+:root {
+  --jungle: #0b3d2e;
+  --jungle-mid: #145c43;
+  --sunset: #ff8c42;
+  --sunset-deep: #e8701a;
+  --mist: #f7f3eb;
+  --sea: #0e7a6c;
+  --leaf: #5fbf7f;
+  --amber: #f9b572;
+  --shadow: 0 14px 34px rgba(0, 0, 0, 0.14);
+  --soft-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
 }
+
+* { box-sizing: border-box; }
+
+/* Default site background — used ONLY on normal pages */
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  margin: 0;
+  background: linear-gradient(145deg, rgba(14,122,108,0.18), rgba(255,140,66,0.15)),
+              radial-gradient(circle at 20% 20%, rgba(255,140,66,0.18), transparent 35%),
+              radial-gradient(circle at 80% 0%, rgba(11,61,46,0.22), transparent 45%),
+              #0f1f16;
+  color: #fdfdfd;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ============================================================
+   THEME B (LOGIN & REGISTER PAGES • Forest Background)
+   ============================================================ */
 
 body.login-page,
 body.register-page {
-  background: url("https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1920") center/cover no-repeat fixed;
+  background: url("https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1920")
+             center/cover no-repeat fixed;
   animation: forestFade 25s ease-in-out infinite alternate;
+  color: #fff;
 }
 
 @keyframes forestFade {
@@ -18,171 +48,89 @@ body.register-page {
   100% { filter: brightness(0.75) contrast(1.3); }
 }
 
-
-body {
-    font-family: 'Inter', sans-serif;
-    min-height: 100vh;
-    background: linear-gradient(135deg, #dfffe5 0%, #d0f0ff 100%);
-    color: #222;
-    position: relative;
-    overflow-x: hidden;
-}
-
-/* Background forest silhouette */
-body::before {
+/* Dark forest silhouette layer */
+body.login-page::before,
+body.register-page::before {
     content: "";
     position: fixed;
     inset: 0;
     background: url("../img/forest-dark.png") center/cover no-repeat;
-    opacity: 0.12;
+    opacity: 0.18;
     z-index: -5;
 }
 
-/* Falling leaves animation */
+/* Falling leaves — used globally but especially nice on auth pages */
+.leaf-layer { pointer-events: none; position: fixed; inset: 0; z-index: 0; }
 .leaf {
-    position: fixed;
-    top: -10px;
-    width: 18px;
-    height: 18px;
-    background: url("../img/leaf.png") center/contain no-repeat;
-    opacity: 0.8;
-    animation: fall linear infinite;
-    z-index: -1;
-}
-
-@keyframes fall {
-    0% { transform: translateY(-10px) rotate(0deg); opacity: 0.9; }
-    100% { transform: translateY(110vh) rotate(360deg); opacity: 0.3; }
-}
-
-/* Header */
-.site-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 18px 40px;
-    background: rgba(255, 255, 255, 0.7);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid rgba(0,0,0,0.05);
-}
-
-.logo {
-    font-weight: 700;
-    font-size: 1.3rem;
-    color: #16752b;
-    text-decoration: none;
-}
-
-.nav-links a {
-    margin-left: 20px;
-    color: #222;
-    text-decoration: none;
-    font-weight: 500;
-}
-
-.nav-links .btn {
-    background: #2a9c46;
-    padding: 8px 16px;
-    color: white;
-    border-radius: 6px;
-}
-
-/* Content container */
-.content {
-    padding: 40px;
-    max-width: 1200px;
-    margin: auto;
-}
-
-/* Cards */
-.card {
-    background: rgba(255,255,255,0.85);
-    padding: 20px;
-    border-radius: 14px;
-    box-shadow: 0 5px 12px rgba(0,0,0,0.08);
-    margin-bottom: 25px;
-}
-
-/* Buttons */
-.btn {
-    background: #2a9c46;
-    color: white;
-    padding: 8px 14px;
-    border-radius: 6px;
-    display: inline-block;
-}
-
-/* Footer */
-.site-footer {
-    text-align: center;
-    padding: 20px;
-    color: #444;
-}
-
-/* ---------------------------------------------------------
-   LOGIN & REGISTER SPECIAL THEME
---------------------------------------------------------- */
-
-.auth-form-page {
-    min-height: 100vh;
-    background: url("../img/forest-dark.png") center/cover no-repeat;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    position: relative;
-}
-
-/* Overwrite global soft gradient */
-.auth-form-page::before {
-    display: none;
-}
-
-.auth-card {
-    background: rgba(255,255,255,0.9);
-    padding: 30px;
-    width: 380px;
-    border-radius: 14px;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.12);
-}
-
-.auth-card input, .auth-card textarea {
-    width: 100%;
-    padding: 10px;
-    margin-top: 6px;
-    margin-bottom: 14px;
-    border: 1px solid #bbb;
-    border-radius: 6px;
-}
-
-/* City select container */
-.city-select-container {
-    position: relative;
-}
-
-.city-dropdown {
     position: absolute;
-    background: white;
-    top: 105%;
-    left: 0;
-    width: 100%;
-    max-height: 180px;
-    overflow-y: auto;
-    border-radius: 6px;
-    border: 1px solid #ccc;
-    display: none;
-    z-index: 500;
+    top: -10%;
+    font-size: 18px;
+    opacity: 0.8;
+    filter: drop-shadow(0 6px 8px rgba(0,0,0,0.35));
+    animation: fall linear forwards;
+}
+@keyframes fall {
+  0% { transform: translate3d(0, -10%, 0) rotate(0deg); opacity: 0.85; }
+  100% { transform: translate3d(var(--x-move), 110vh, 0) rotate(var(--rot)); opacity: 0.1; }
 }
 
-.city-option {
-    padding: 10px;
-    cursor: pointer;
+/* ============================================================
+   HEADER
+   ============================================================ */
+
+.site-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:14px 24px;
+  background: rgba(7, 25, 18, 0.8);
+  box-shadow:0 8px 24px rgba(0,0,0,0.5);
+  position:sticky;
+  top:0;
+  z-index:10;
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.site-header .logo { font-weight:800; font-size:1.1rem; color: #ffe9cd; }
+.nav-links { display:flex; align-items:center; gap:14px; }
+.nav-links a { padding:9px 12px; border-radius:12px; color: #e8f7ef; }
+.nav-links a:hover { background: rgba(255,140,66,0.15); }
+
+/* ============================================================
+   MAIN CONTENT • Jungle Theme
+   ============================================================ */
+
+.content {
+  padding: 32px 20px 60px;
+  max-width: 1200px;
+  margin: auto;
+  position: relative;
+  z-index: 1;
 }
 
-.city-option:hover {
-    background: #e7f7ee;
+.hero {
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  background: linear-gradient(160deg, rgba(11,61,46,0.92), rgba(14,122,108,0.85));
+  padding:28px;
+  gap:24px;
+  border-radius:22px;
+  box-shadow: var(--shadow);
+  color: #fdfdfd;
 }
 
-/* LOGIN & REGISTER PAGES ------------------------------------- */
+.card {
+  background: rgba(16,32,24,0.8);
+  padding:18px;
+  border-radius:18px;
+  box-shadow: var(--soft-shadow);
+  backdrop-filter: blur(6px);
+  border:1px solid rgba(255,255,255,0.04);
+}
+
+/* ============================================================
+   AUTH FORMS (LOGIN • REGISTER) — B THEME
+   ============================================================ */
 
 .auth-wrapper {
   display: flex;
@@ -194,23 +142,14 @@ body::before {
 
 .auth-card {
   width: 420px;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.88);
   padding: 30px;
   border-radius: 16px;
-  box-shadow: 0 8px 18px rgba(0,0,0,0.15);
-  backdrop-filter: blur(4px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  backdrop-filter: blur(6px);
 }
 
-.auth-card h1 {
-  margin-bottom: 16px;
-  text-align: center;
-}
-
-.auth-card form label {
-  display: block;
-  margin-bottom: 14px;
-  font-weight: 500;
-}
+.auth-card h1 { text-align:center; margin-bottom:16px; }
 
 .auth-card input,
 .auth-card textarea,
@@ -219,39 +158,52 @@ body::before {
   padding: 10px 12px;
   border-radius: 8px;
   border: 1px solid #ccc;
+  margin-bottom: 14px;
   font-size: 15px;
 }
 
-.auth-card .btn.full {
-  width: 100%;
-  margin-top: 10px;
-}
+.auth-card .btn.full { width:100%; }
 
-.center { text-align: center; }
-
+/* CITY DROPDOWN (Google-style) */
+.city-select-container { position:relative; }
 .dropdown {
+  position: absolute;
+  top: 105%;
+  left: 0;
   width: 100%;
   background: #fff;
-  border-radius: 8px;
-  border: 1px solid #ccc;
-  max-height: 180px;
-  overflow-y: auto;
-  display: none;
-  margin-top: 4px;
-  position: absolute;
-  z-index: 50;
+  border:1px solid #ccc;
+  border-radius:8px;
+  max-height:180px;
+  overflow-y:auto;
+  display:none;
+  z-index:100;
 }
-
-.dropdown.show {
-  display: block;
-}
-
+.dropdown.show { display:block; }
 .dropdown li {
-  padding: 10px;
-  cursor: pointer;
-  list-style: none;
+  list-style:none;
+  padding:10px;
+  cursor:pointer;
+}
+.dropdown li:hover { background:#e5f5e5; }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+
+.site-footer {
+  text-align:center;
+  padding:18px;
+  color:#d5e8dc;
+  opacity:0.9;
+  margin-top:40px;
 }
 
-.dropdown li:hover {
-  background: #e5f5e5;
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 768px) {
+  .nav-links { flex-wrap:wrap; }
+  .site-header { flex-direction:column; gap:10px; }
 }

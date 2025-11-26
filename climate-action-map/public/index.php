@@ -4,9 +4,18 @@ require_once __DIR__ . '/../includes/db.php';
 
 $pdo = getPDO();
 
-$totalEvents = $pdo->query("SELECT COUNT(*) AS cnt FROM events WHERE status='approved'")->fetch()['cnt'] ?? 0;
-$totalParticipants = $pdo->query("SELECT COUNT(*) AS cnt FROM event_participants")->fetch()['cnt'] ?? 0;
+/* ---------------------------------------------
+   TOTAL STATS
+--------------------------------------------- */
+$totalEvents = $pdo->query("SELECT COUNT(*) AS cnt FROM events WHERE status='approved'")
+                   ->fetch()['cnt'] ?? 0;
 
+$totalParticipants = $pdo->query("SELECT COUNT(*) AS cnt FROM event_participants")
+                         ->fetch()['cnt'] ?? 0;
+
+/* ---------------------------------------------
+   FEATURED EVENTS
+--------------------------------------------- */
 $featured = $pdo->query("
     SELECT e.*, (e.capacity - COUNT(ep.id)) AS remaining
     FROM events e
@@ -17,10 +26,15 @@ $featured = $pdo->query("
     LIMIT 3
 ")->fetchAll();
 ?>
+
 <section class="hero">
     <div>
         <h1>Climate Action & Participation Map</h1>
-        <p>Discover and join local climate initiatives like tree planting, cleanup campaigns, workshops, and advocacy events.</p>
+
+        <p>
+            Discover and join local climate initiatives like tree planting, cleanup campaigns,
+            workshops, and advocacy events.
+        </p>
 
         <div class="stats">
             <div><strong><?php echo $totalEvents; ?></strong><span>Approved Events</span></div>
@@ -34,12 +48,13 @@ $featured = $pdo->query("
     <div class="card">
         <h3>Why participate?</h3>
         <ul>
-            <li>Contribute to local environmental action.</li>
-            <li>Meet like-minded people.</li>
-            <li>Support organizers, protect ecosystems.</li>
+            <li>Support local organizers and learn new skills.</li>
+            <li>Protect biodiversity and reduce pollution.</li>
+            <li>Meet people who care about climate action.</li>
         </ul>
     </div>
 </section>
+
 
 <section>
     <h2>Featured Events</h2>
@@ -48,11 +63,23 @@ $featured = $pdo->query("
         <?php foreach ($featured as $event): ?>
             <div class="card">
                 <h3><?php echo htmlspecialchars($event['title']); ?></h3>
-                <p><?php echo htmlspecialchars($event['city']); ?> • <?php echo date('M d, Y H:i', strtotime($event['date_time'])); ?></p>
-                <p><?php echo nl2br(htmlspecialchars(substr($event['description'], 0, 120))); ?>...</p>
-                <p><strong>Remaining slots:</strong> <?php echo max(0, (int)$event['remaining']); ?></p>
 
-                <a class="btn" href="<?php echo BASE_URL; ?>/public/event_detail.php?id=<?php echo $event['id']; ?>">
+                <p>
+                    <?php echo htmlspecialchars($event['city']); ?> • 
+                    <?php echo date('M d, Y H:i', strtotime($event['date_time'])); ?>
+                </p>
+
+                <p>
+                    <?php echo nl2br(htmlspecialchars(substr($event['description'], 0, 120))); ?>...
+                </p>
+
+                <p>
+                    <strong>Remaining slots:</strong>
+                    <?php echo max(0, (int)$event['remaining']); ?>
+                </p>
+
+                <a class="btn"
+                   href="<?php echo BASE_URL; ?>/public/event_detail.php?id=<?php echo $event['id']; ?>">
                     View
                 </a>
             </div>

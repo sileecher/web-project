@@ -5,11 +5,13 @@ require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/cities.php';
 
 requireLogin();
-$pdo = getPDO();
-$user = currentUser();
+$pdo    = getPDO();
+$user   = currentUser();
 $cities = getCityList();
 
-// Fetch joined events
+/* ------------------------------
+   FETCH JOINED EVENTS
+------------------------------ */
 $joinedStmt = $pdo->prepare("
     SELECT e.*, (e.capacity - COUNT(ep2.id)) AS remaining
     FROM event_participants ep
@@ -22,32 +24,44 @@ $joinedStmt = $pdo->prepare("
 $joinedStmt->execute([$user['id']]);
 $joinedEvents = $joinedStmt->fetchAll();
 
-// Handle new event proposal
+/* ------------------------------
+   PROPOSE NEW EVENT
+------------------------------ */
 $message = '';
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['propose'])) {
-    $title = trim($_POST['title'] ?? '');
-    $type = trim($_POST['type'] ?? '');
-    $city = trim($_POST['city'] ?? '');
-    $address = trim($_POST['address'] ?? '');
-    $lat = trim($_POST['latitude'] ?? '');
-    $lng = trim($_POST['longitude'] ?? '');
-    $date = trim($_POST['date_time'] ?? '');
-    $capacity = (int)($_POST['capacity'] ?? 0);
+
+    $title       = trim($_POST['title'] ?? '');
+    $type        = trim($_POST['type'] ?? '');
+    $city        = trim($_POST['city'] ?? '');
+    $address     = trim($_POST['address'] ?? '');
+    $lat         = trim($_POST['latitude'] ?? '');
+    $lng         = trim($_POST['longitude'] ?? '');
+    $date        = trim($_POST['date_time'] ?? '');
+    $capacity    = (int)($_POST['capacity'] ?? 0);
     $description = trim($_POST['description'] ?? '');
 
     if ($title && $type && $city && $date && $capacity > 0) {
+
         $stmt = $pdo->prepare("
-            INSERT INTO events 
-            (title, type, description, city, address, latitude, longitude, date_time, capacity, created_by, status, created_at) 
+            INSERT INTO events
+            (title, type, description, city, address, latitude, longitude, date_time, capacity, created_by, status, created_at)
             VALUES (?,?,?,?,?,?,?,?,?,?, 'pending', NOW())
         ");
-        $stmt->execute([$title, $type, $description, $city, $address, $lat, $lng, $date, $capacity, $user['id']]);
+
+        $stmt->execute([
+            $title, $type, $description, $city, $address,
+            $lat, $lng, $date, $capacity, $user['id']
+        ]);
+
         $message = 'Event submitted for admin approval!';
+
     } else {
         $message = 'Please fill required fields (title, type, city, date, capacity).';
     }
 }
 ?>
+
 <section>
     <h1>Welcome, <?php echo htmlspecialchars($user['name']); ?></h1>
     <p>Your city: <?php echo htmlspecialchars($user['city']); ?> | Role: <?php echo htmlspecialchars($user['role']); ?></p>
@@ -56,19 +70,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['propose'])) {
     <a class="btn" href="<?php echo BASE_URL; ?>/public/quiz.php">Take Climate Quiz</a>
 </section>
 
+<!-- ------------------------------
+     JOINED EVENTS
+------------------------------ -->
 <section>
     <h2>Your Joined Events</h2>
+
     <div class="grid two-cols">
         <?php foreach ($joinedEvents as $e): ?>
             <div class="card">
                 <h3><?php echo htmlspecialchars($e['title']); ?></h3>
                 <p>
-                    <?php echo htmlspecialchars($e['city']); ?> • 
+                    <?php echo htmlspecialchars($e['city']); ?> •
                     <?php echo date('M d, Y H:i', strtotime($e['date_time'])); ?>
                 </p>
                 <p>Remaining: <?php echo max(0, (int)$e['remaining']); ?></p>
 
-                <a href="<?php echo BASE_URL; ?>/public/event_detail.php?id=<?php echo $e['id']; ?>">View</a>
+                <a href="<?php echo BASE_URL; ?>/public/event_detail.php?id=<?php echo $e['id']; ?>">
+                    View
+                </a>
             </div>
         <?php endforeach; ?>
 
@@ -78,9 +98,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['propose'])) {
     </div>
 </section>
 
+<!-- ------------------------------
+     PROPOSE NEW EVENT
+------------------------------ -->
 <section>
     <h2>Propose a New Event</h2>
-    
+
     <?php if ($message): ?>
         <div class="alert success"><?php echo htmlspecialchars($message); ?></div>
     <?php endif; ?>
