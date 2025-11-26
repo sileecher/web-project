@@ -1,9 +1,13 @@
-// Basic client-side helpers for common forms
+/* ============================================================
+   FORM VALIDATION
+============================================================ */
+
 function validateRegister() {
     const name = document.querySelector('input[name="name"]').value.trim();
     const email = document.querySelector('input[name="email"]').value.trim();
     const pwd = document.querySelector('input[name="password"]').value;
     const confirm = document.querySelector('input[name="confirm"]').value;
+
     if (!name || !email) {
         alert('Name and email are required');
         return false;
@@ -26,12 +30,17 @@ function validateRegister() {
 function validateLogin() {
     const email = document.querySelector('input[name="email"]').value.trim();
     const pwd = document.querySelector('input[name="password"]').value;
+
     if (!email || !pwd) {
         alert('Email and password are required');
         return false;
     }
     return true;
 }
+
+/* ============================================================
+   TEXTAREA AUTO-RESIZE
+============================================================ */
 
 function attachAutoResizeTextareas() {
     document.querySelectorAll('textarea').forEach((area) => {
@@ -44,6 +53,10 @@ function attachAutoResizeTextareas() {
     });
 }
 
+/* ============================================================
+   PASSWORD TOGGLE
+============================================================ */
+
 function initPasswordToggles() {
     document.querySelectorAll('[data-toggle="password"]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -55,12 +68,20 @@ function initPasswordToggles() {
     });
 }
 
+/* ============================================================
+   CARD HOVER ANIMATIONS
+============================================================ */
+
 function initAnimatedCards() {
     document.querySelectorAll('.card').forEach((card) => {
         card.addEventListener('mouseenter', () => card.classList.add('elevated'));
         card.addEventListener('mouseleave', () => card.classList.remove('elevated'));
     });
 }
+
+/* ============================================================
+   SMOOTH SCROLL LINKS
+============================================================ */
 
 function initSmoothScroll() {
     document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
@@ -74,25 +95,34 @@ function initSmoothScroll() {
     });
 }
 
-// Seasonal falling leaves for a gentle climate-change-inspired effect
+/* ============================================================
+   FALLING LEAVES • Codex Version
+============================================================ */
+
 function initFallingLeaves() {
     const container = document.getElementById('leaf-layer');
     if (!container) return;
+
     const leafTypes = ['🍂', '🍃', '🍁'];
+
     const spawnLeaf = () => {
         const leaf = document.createElement('span');
         leaf.className = 'leaf';
         leaf.textContent = leafTypes[Math.floor(Math.random() * leafTypes.length)];
+
         const startLeft = Math.random() * 100;
         const drift = (Math.random() * 40 - 20) + 'vw';
         const rotation = (Math.random() * 260 - 130) + 'deg';
         const size = 14 + Math.random() * 10;
+
         leaf.style.left = startLeft + 'vw';
         leaf.style.fontSize = size + 'px';
         leaf.style.setProperty('--x-move', drift);
         leaf.style.setProperty('--rot', rotation);
+
         const duration = 8 + Math.random() * 8;
         leaf.style.animationDuration = duration + 's';
+
         container.appendChild(leaf);
         setTimeout(() => container.removeChild(leaf), duration * 1000);
     };
@@ -103,10 +133,16 @@ function initFallingLeaves() {
     setInterval(spawnLeaf, 1500);
 }
 
+/* ============================================================
+   CITY AUTOCOMPLETE (datalist filtering)
+============================================================ */
+
 function initCityAutocomplete() {
     const cityInput = document.querySelector('input[name="city"]');
     const datalist = document.getElementById('city-list');
+
     if (!cityInput || !datalist) return;
+
     cityInput.addEventListener('input', () => {
         const filter = cityInput.value.toLowerCase();
         datalist.querySelectorAll('option').forEach((opt) => {
@@ -115,11 +151,81 @@ function initCityAutocomplete() {
     });
 }
 
+/* ============================================================
+   HERO PARTICLE ANIMATION (from main branch)
+============================================================ */
+
+function initHeroParticles() {
+    const hero = document.querySelector(".hero");
+    if (!hero) return;
+
+    for (let i = 0; i < 10; i++) {
+        const dot = document.createElement("div");
+        dot.classList.add("particle");
+        dot.style.left = Math.random() * 100 + "%";
+        dot.style.top = Math.random() * 100 + "%";
+        dot.style.animationDuration = (4 + Math.random() * 4) + "s";
+        hero.appendChild(dot);
+    }
+}
+
+/* ============================================================
+   GOOGLE-LIKE DROPDOWN (main branch)
+============================================================ */
+
+function initModernCityDropdown() {
+    const input = document.getElementById("city-input");
+    const dropdown = document.getElementById("city-dropdown");
+
+    if (!input || !dropdown) return;
+
+    const cities = [
+        "Adana", "Adıyaman", "Afyonkarahisar", "Ağrı", "Aksaray", "Amasya", "Ankara", "Antalya",
+        "Ardahan", "Artvin", "Aydın", "Balıkesir", "Bartın", "Batman", "Bayburt", "Bilecik", "Bingöl",
+        "Bitlis", "Bolu", "Burdur", "Bursa", "Çanakkale", "Çankırı", "Çorum", "Denizli"
+    ];
+
+    input.addEventListener("input", () => {
+        const q = input.value.toLowerCase();
+        dropdown.innerHTML = "";
+
+        if (!q) { dropdown.classList.remove("show"); return; }
+
+        const matches = cities.filter(c => c.toLowerCase().includes(q));
+        if (!matches.length) { dropdown.classList.remove("show"); return; }
+
+        matches.forEach(city => {
+            const li = document.createElement("li");
+            li.textContent = city;
+            li.onclick = () => {
+                input.value = city;
+                dropdown.classList.remove("show");
+            };
+            dropdown.appendChild(li);
+        });
+
+        dropdown.classList.add("show");
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!dropdown.contains(e.target) && e.target !== input)
+            dropdown.classList.remove("show");
+    });
+}
+
+/* ============================================================
+   COMBINED DOMContentLoaded
+============================================================ */
+
 document.addEventListener('DOMContentLoaded', () => {
     attachAutoResizeTextareas();
     initPasswordToggles();
     initAnimatedCards();
     initSmoothScroll();
+
     initFallingLeaves();
     initCityAutocomplete();
+
+    initHeroParticles();
+    initModernCityDropdown();
 });
