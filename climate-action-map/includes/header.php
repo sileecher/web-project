@@ -1,5 +1,8 @@
 <?php
+require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/helpers.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -8,48 +11,72 @@ require_once __DIR__ . '/auth.php';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo APP_NAME; ?></title>
 
-    <!-- Modern Fonts (shared both branches) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/style.css?v=10">
 
-    <!-- Correct CSS (both versions same path) -->
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/style.css">
+    <script>
+        const BASE_URL = "<?= BASE_URL ?>";
+    </script>
 
-    <!-- Leaflet (both branches included this) -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.Default.css" />
+    <script src="https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js"></script>
 </head>
+
 <body>
-
-<!-- Codex'in "falling leaves" konteyneri -->
-<div class="leaf-layer" id="leaf-layer"></div>
-
 <header class="site-header">
-    <a class="logo" href="<?php echo BASE_URL; ?>/public/index.php">🌱 <?php echo APP_NAME; ?></a>
+
+    <a class="logo" href="<?= BASE_URL ?>/public/index.php">
+        <?= APP_NAME ?>
+    </a>
 
     <nav class="nav-links">
-        <a href="<?php echo BASE_URL; ?>/public/index.php">Home</a>
-        <a href="<?php echo BASE_URL; ?>/public/events.php">Events</a>
+        <a href="<?= BASE_URL ?>/public/index.php">Home</a>
+        <a href="<?= BASE_URL ?>/public/events.php">Events</a>
+        <a href="<?= BASE_URL ?>/public/create_event.php">Create Event</a>
+
+        <?php if (isAdmin()): ?>
+            <a href="<?= BASE_URL ?>/public/admin/index.php">Admin</a>
+        <?php endif; ?>
 
         <?php if (isLoggedIn()): ?>
-            <a href="<?php echo BASE_URL; ?>/public/dashboard.php">Dashboard</a>
+            <?php
+                $u = currentUser();
+                $rawAvatar = $u['avatar_url'] ?? '';
 
-            <?php if (isAdmin()): ?>
-                <a href="<?php echo BASE_URL; ?>/public/admin/index.php">Admin</a>
-            <?php endif; ?>
+                // Varsayılan/bozuk avatar durumlarını normalize et
+                if (!$rawAvatar || strpos($rawAvatar, 'assets/img/default-avatar.png') !== false) {
+                    $avatar = BASE_URL . '/uploads/avatars/default.jpg';
+                } elseif (strpos($rawAvatar, 'http://') === 0 || strpos($rawAvatar, 'https://') === 0) {
+                    $avatar = $rawAvatar;
+                } elseif (strpos($rawAvatar, BASE_URL) === 0) {
+                    $avatar = $rawAvatar;
+                } elseif ($rawAvatar[0] === '/') {
+                    $avatar = BASE_URL . $rawAvatar;
+                } else {
+                    $avatar = BASE_URL . '/uploads/avatars/' . $rawAvatar;
+                }
+            ?>
 
-            <a class="pill" href="<?php echo BASE_URL; ?>/public/logout.php">
-                Logout (<?php echo htmlspecialchars(currentUser()['name']); ?>)
+            <a href="<?= BASE_URL ?>/public/profile_edit.php" class="profile-avatar">
+                <img src="<?= htmlspecialchars($avatar) ?>" class="avatar-small" alt="avatar">
             </a>
+
+            <a href="<?= BASE_URL ?>/public/logout.php" class="pill">
+                Logout (<?= htmlspecialchars($u['name']) ?>)
+            </a>
+
         <?php else: ?>
-            <a href="<?php echo BASE_URL; ?>/public/login.php">Login</a>
-            <a href="<?php echo BASE_URL; ?>/public/register.php" class="btn">Sign up</a>
+
+            <a href="<?= BASE_URL ?>/public/login.php">Login</a>
+            <a href="<?= BASE_URL ?>/public/register.php" class="btn">Sign up</a>
+
         <?php endif; ?>
     </nav>
+
 </header>
 
-<!-- main branch’in page-container sarmalayıcısı -->
 <div class="page-container">
-
 <main class="content">

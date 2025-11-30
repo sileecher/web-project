@@ -176,31 +176,52 @@ function initHeroParticles() {
 function initModernCityDropdown() {
     const input = document.getElementById("city-input");
     const dropdown = document.getElementById("city-dropdown");
-
     if (!input || !dropdown) return;
 
     const cities = [
-        "Adana", "Adıyaman", "Afyonkarahisar", "Ağrı", "Aksaray", "Amasya", "Ankara", "Antalya",
-        "Ardahan", "Artvin", "Aydın", "Balıkesir", "Bartın", "Batman", "Bayburt", "Bilecik", "Bingöl",
-        "Bitlis", "Bolu", "Burdur", "Bursa", "Çanakkale", "Çankırı", "Çorum", "Denizli"
+        "Adana","Adıyaman","Afyonkarahisar","Ağrı","Aksaray","Amasya","Ankara","Antalya",
+        "Ardahan","Artvin","Aydın","Balıkesir","Bartın","Batman","Bayburt","Bilecik","Bingöl",
+        "Bitlis","Bolu","Burdur","Bursa","Çanakkale","Çankırı","Çorum","Denizli","Diyarbakır","Düzce",
+        "Edirne","Elazığ","Erzincan","Erzurum","Eskişehir",
+        "Gaziantep","Giresun","Gümüşhane",
+        "Hakkari","Hatay","Iğdır","Isparta","İstanbul","İzmir",
+        "Kahramanmaraş","Karabük","Karaman","Kars","Kastamonu","Kayseri","Kırıkkale","Kırklareli","Kırşehir",
+        "Kilis","Kocaeli","Konya","Kütahya",
+        "Malatya","Manisa","Mardin","Mersin","Muğla","Muş",
+        "Nevşehir","Niğde","Ordu","Osmaniye",
+        "Rize","Sakarya","Samsun","Siirt","Sinop","Sivas","Şırnak",
+        "Tekirdağ","Tokat","Trabzon","Tunceli",
+        "Şanlıurfa","Uşak","Van","Yalova","Yozgat","Zonguldak"
     ];
 
     input.addEventListener("input", () => {
-        const q = input.value.toLowerCase();
+        const q = input.value.toLowerCase().trim();
         dropdown.innerHTML = "";
 
-        if (!q) { dropdown.classList.remove("show"); return; }
+        if (!q) {
+            dropdown.classList.remove("show");
+            return;
+        }
 
-        const matches = cities.filter(c => c.toLowerCase().includes(q));
-        if (!matches.length) { dropdown.classList.remove("show"); return; }
+        // BAŞLANGIÇ eşleşmesi (doğru olan bu)
+        const matches = cities.filter(c =>
+            c.toLowerCase().startsWith(q)
+        );
+
+        if (!matches.length) {
+            dropdown.classList.remove("show");
+            return;
+        }
 
         matches.forEach(city => {
             const li = document.createElement("li");
             li.textContent = city;
+
             li.onclick = () => {
                 input.value = city;
                 dropdown.classList.remove("show");
             };
+
             dropdown.appendChild(li);
         });
 
@@ -208,10 +229,13 @@ function initModernCityDropdown() {
     });
 
     document.addEventListener("click", (e) => {
-        if (!dropdown.contains(e.target) && e.target !== input)
+        if (!dropdown.contains(e.target) && e.target !== input) {
             dropdown.classList.remove("show");
+        }
     });
 }
+
+
 
 /* ============================================================
    COMBINED DOMContentLoaded
@@ -229,3 +253,61 @@ document.addEventListener('DOMContentLoaded', () => {
     initHeroParticles();
     initModernCityDropdown();
 });
+
+document.addEventListener("DOMContentLoaded", () => {
+    initModernCityDropdown();
+});
+
+
+document.querySelectorAll(".quick-view-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+        const id = btn.dataset.id;
+
+        const panel = document.getElementById("quickViewPanel");
+        const loader = document.getElementById("quickViewLoader");
+        const inner = document.getElementById("quickViewInner");
+
+        loader.style.display = "block";
+        inner.innerHTML = "";
+
+        panel.classList.add("open");
+
+        fetch(`/web-project/climate-action-map/api/quick_event.php?id=${id}`)
+            .then(r => r.json())
+            .then(data => {
+                loader.style.display = "none";
+
+                inner.innerHTML = `
+                    <h2>${data.title}</h2>
+                    <p>${data.city} • ${data.date}</p>
+                    <p>${data.description}</p>
+                    <hr>
+                    <p><strong>Remaining:</strong> ${data.remaining}</p>
+                    <a class="btn" href="/web-project/climate-action-map/public/event_detail.php?id=${data.id}">
+                        Full details
+                    </a>
+                `;
+            });
+    });
+});
+
+document.getElementById("closeQuickView").addEventListener("click", () => {
+    document.getElementById("quickViewPanel").classList.remove("open");
+});
+
+document.querySelectorAll(".quick-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+        const id = btn.dataset.id;
+        document.getElementById("quickViewOverlay").style.display = "block";
+
+        fetch(`/public/event_detail_quick.php?id=${id}`)
+            .then(r => r.text())
+            .then(html => {
+                document.getElementById("quickContent").innerHTML = html;
+            });
+    });
+});
+
+document.getElementById("closeQuick").onclick = () => {
+    document.getElementById("quickViewOverlay").style.display = "none";
+};

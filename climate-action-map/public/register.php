@@ -77,10 +77,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </label>
 
             <!-- Modern city dropdown (Google style) -->
-            <label>City
-                <input type="text" name="city" id="city-input" placeholder="Start typing your city…">
-                <ul id="city-dropdown" class="dropdown"></ul>
-            </label>
+		<label>City
+    			<select name="city" required class="form-select">
+        		<option value="">Select city…</option>
+        			<?php foreach ($cities as $c): ?>
+            				<option value="<?php echo htmlspecialchars($c); ?>" 
+                				<?php echo ($user['city'] ?? '') === $c ? 'selected' : ''; ?>>
+                                                <?php echo htmlspecialchars($c); ?>
+           				 </option>
+        			<?php endforeach; ?>
+    			</select>
+		</label>
+
 
             <label>Bio (optional)
                 <textarea name="bio" rows="2"></textarea>

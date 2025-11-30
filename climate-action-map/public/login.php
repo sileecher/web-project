@@ -1,5 +1,5 @@
 <?php
-$authPage = true; // (main branch'ten gelen flag)
+$authPage = true;
 require_once __DIR__ . '/../includes/header.php';
 require_once __DIR__ . '/../includes/auth.php';
 
@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header('Location: ' . BASE_URL . '/public/dashboard.php');
         exit;
     } else {
-        $error = 'Invalid credentials or inactive account.';
+        $error = 'Invalid credentials.';
     }
 }
 ?>
@@ -24,10 +24,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <h1>Login</h1>
 
         <?php if ($error): ?>
-            <div class="alert danger"><?php echo htmlspecialchars($error); ?></div>
+            <div class="alert error"><?php echo htmlspecialchars($error); ?></div>
         <?php endif; ?>
 
-        <form method="POST" action="<?php echo BASE_URL; ?>/public/login.php" onsubmit="return validateLogin();">
+        <form method="POST">
 
             <label>Email
                 <input type="email" name="email" required>
@@ -42,12 +42,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <button class="btn full" type="submit">Login</button>
 
-            <p><a href="<?php echo BASE_URL; ?>/public/reset_password.php">Forgot password?</a></p>
+            <p class="auth-links">
+                <a href="<?php echo BASE_URL; ?>/public/reset_password.php">Forgot password?</a>
+            </p>
 
         </form>
 
-        <p class="center">
-            No account?
+        <p class="center auth-links">
+            Don't have an account?
             <a href="<?php echo BASE_URL; ?>/public/register.php">Sign up</a>
         </p>
 

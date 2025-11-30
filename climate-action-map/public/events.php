@@ -4,9 +4,6 @@ require_once __DIR__ . '/../includes/db.php';
 
 $pdo = getPDO();
 
-/* -------------------------------------------------------
-   FETCH APPROVED EVENTS
-------------------------------------------------------- */
 $stmt = $pdo->query("
     SELECT e.*, (e.capacity - COUNT(ep.id)) AS remaining
     FROM events e
@@ -15,55 +12,49 @@ $stmt = $pdo->query("
     GROUP BY e.id
     ORDER BY e.date_time ASC
 ");
-
 $events = $stmt->fetchAll();
 ?>
 
 <section>
     <h1>Events Map & List</h1>
-
     <p>Explore approved climate events and join before capacity runs out!</p>
 
+    <!-- MAP -->
     <div id="map" class="map"></div>
 
+    <!-- EVENT LIST -->
     <div class="grid two-cols">
         <?php foreach ($events as $event): ?>
             <div class="card">
-                <h3><?php echo htmlspecialchars($event['title']); ?></h3>
+                <h3><?= htmlspecialchars($event['title']) ?></h3>
 
-                <p>
-                    <?php echo htmlspecialchars($event['type']); ?> •
-                    <?php echo htmlspecialchars($event['city']); ?>
+                <p><?= htmlspecialchars($event['type']) ?> • <?= htmlspecialchars($event['city']) ?></p>
+
+                <p><?= date('M d, Y H:i', strtotime($event['date_time'])) ?></p>
+
+                <p><strong>Remaining:</strong>
+                    <?= max(0, $event['remaining']) ?>/<?= $event['capacity'] ?>
                 </p>
 
-                <p><?php echo date('M d, Y H:i', strtotime($event['date_time'])); ?></p>
+                <div class="card-actions">
+                    <a class="btn"
+                       href="<?= BASE_URL ?>/public/event_detail.php?id=<?= $event['id'] ?>">
+                        View details
+                    </a>
 
-                <p>
-                    <strong>Remaining:</strong>
-                    <?php echo max(0, (int)$event['remaining']); ?>/<?php echo $event['capacity']; ?>
-                </p>
-
-                <?php if ((int)$event['remaining'] <= 0): ?>
-                    <div class="badge danger">Full</div>
-                <?php endif; ?>
-
-                <a class="btn"
-                   href="<?php echo BASE_URL; ?>/public/event_detail.php?id=<?php echo $event['id']; ?>">
-                    View details
-                </a>
+                    <?php if (isAdmin()): ?>
+                        <a class="badge"
+                           href="<?= BASE_URL ?>/public/admin/event_edit.php?id=<?= $event['id'] ?>">
+                            Edit
+                        </a>
+                    <?php endif; ?>
+                </div>
             </div>
         <?php endforeach; ?>
-
-        <?php if (empty($events)): ?>
-            <p>No approved events yet.</p>
-        <?php endif; ?>
     </div>
 </section>
 
-<script>
-    const eventsData = <?php echo json_encode($events); ?>;
-</script>
-
-<script src="<?php echo BASE_URL; ?>/assets/js/map.js"></script>
+<!-- MAP JS (HER ŞEYDEN SONRA YÜKLENİR) -->
+<script src="<?= BASE_URL ?>/assets/js/map.js?v=100"></script>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

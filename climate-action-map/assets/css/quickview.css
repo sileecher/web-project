@@ -1,0 +1,32 @@
+.quickview-overlay {
+    position: fixed;
+    top: 0;
+    right: -420px;
+    width: 380px;
+    height: 100vh;
+    background: rgba(20,20,20,.85);
+    backdrop-filter: blur(10px);
+    box-shadow: -4px 0 16px rgba(0,0,0,0.4);
+    color: #fff;
+    padding: 20px;
+    transition: right .35s ease;
+    z-index: 9999;
+    overflow-y: auto;
+}
+
+    .quickview-overlay.open {
+        right: 0;
+    }
+
+.quickview-close {
+    text-align: right;
+    margin-bottom: 1rem;
+}
+
+    .quickview-close button {
+        background: transparent;
+        border: none;
+        color: #fff;
+        font-size: 22px;
+        cursor: pointer;
+    }

@@ -3,18 +3,37 @@ require_once __DIR__ . '/db.php';
 
 session_start();
 
+/* --------------------------------------
+   GET CURRENT USER (full user array)
+-------------------------------------- */
 function currentUser() {
     return $_SESSION['user'] ?? null;
 }
 
+/* --------------------------------------
+   GET ONLY USER ID
+-------------------------------------- */
+function current_user_id() {
+    return $_SESSION['user']['id'] ?? null;
+}
+
+/* --------------------------------------
+   CHECK LOGIN
+-------------------------------------- */
 function isLoggedIn(): bool {
     return isset($_SESSION['user']);
 }
 
+/* --------------------------------------
+   ADMIN CHECK
+-------------------------------------- */
 function isAdmin(): bool {
     return isLoggedIn() && ($_SESSION['user']['role'] === 'admin');
 }
 
+/* --------------------------------------
+   REQUIRE LOGIN (redirect)
+-------------------------------------- */
 function requireLogin() {
     if (!isLoggedIn()) {
         header('Location: ' . BASE_URL . '/public/login.php?msg=Please+login');
@@ -22,6 +41,9 @@ function requireLogin() {
     }
 }
 
+/* --------------------------------------
+   REQUIRE ADMIN (redirect)
+-------------------------------------- */
 function requireAdmin() {
     if (!isAdmin()) {
         header('Location: ' . BASE_URL . '/public/login.php?msg=Admin+access+required');
@@ -29,6 +51,9 @@ function requireAdmin() {
     }
 }
 
+/* --------------------------------------
+   FIND USER BY EMAIL
+-------------------------------------- */
 function fetchUserByEmail(string $email) {
     $pdo = getPDO();
     $stmt = $pdo->prepare('SELECT * FROM users WHERE email = ? AND status = "active"');
@@ -36,6 +61,9 @@ function fetchUserByEmail(string $email) {
     return $stmt->fetch();
 }
 
+/* --------------------------------------
+   LOGIN
+-------------------------------------- */
 function login(string $email, string $password): bool {
     $user = fetchUserByEmail($email);
     if ($user && password_verify($password, $user['password_hash'])) {
@@ -45,6 +73,9 @@ function login(string $email, string $password): bool {
     return false;
 }
 
+/* --------------------------------------
+   LOGOUT
+-------------------------------------- */
 function logout() {
     session_unset();
     session_destroy();

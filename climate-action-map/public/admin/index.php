@@ -32,9 +32,7 @@ $comments      = $pdo->query("SELECT COUNT(*) AS c FROM comments WHERE is_delete
             <h3>Comments</h3>
             <p><?php echo $comments; ?></p>
             <a href="<?php echo BASE_URL; ?>/public/admin/comments.php">Moderate</a>
-        </div>
-
-    </div>
+        </div></div>
 </section>
 
 <?php require_once __DIR__ . '/../../includes/footer.php'; ?>

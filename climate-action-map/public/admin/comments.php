@@ -9,21 +9,48 @@ if (isset($_GET['delete'])) {
     $stmt = $pdo->prepare('UPDATE comments SET is_deleted=1 WHERE id=?');
     $stmt->execute([(int)$_GET['delete']]);
 }
-$comments = $pdo->query('SELECT c.id, c.content, c.created_at, u.name AS user_name, e.title AS event_title FROM comments c JOIN users u ON c.user_id=u.id JOIN events e ON c.event_id=e.id WHERE c.is_deleted=0 ORDER BY c.created_at DESC')->fetchAll();
+
+$comments = $pdo->query("
+    SELECT c.id, c.content, c.created_at,
+           u.name AS user_name,
+           e.title AS event_title
+    FROM comments c
+    JOIN users u ON c.user_id=u.id
+    JOIN events e ON c.event_id=e.id
+    WHERE c.is_deleted=0
+    ORDER BY c.created_at DESC
+")->fetchAll();
 ?>
+
 <section>
     <h1>Moderate Comments</h1>
-    <table>
-        <tr><th>User</th><th>Event</th><th>Content</th><th>Posted</th><th>Actions</th></tr>
+
+    <div class="table-responsive">
+        <table class="admin-table">
+    <thead>
+        <tr>
+            <th>User</th>
+            <th>Event</th>
+            <th>Content</th>
+            <th>Posted</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
         <?php foreach ($comments as $c): ?>
-            <tr>
-                <td><?php echo htmlspecialchars($c['user_name']); ?></td>
-                <td><?php echo htmlspecialchars($c['event_title']); ?></td>
-                <td><?php echo nl2br(htmlspecialchars($c['content'])); ?></td>
-                <td><?php echo $c['created_at']; ?></td>
-                <td><a class="badge danger" href="?delete=<?php echo $c['id']; ?>">Remove</a></td>
-            </tr>
+        <tr>
+            <td><?= htmlspecialchars($c['user_name']) ?></td>
+            <td><?= htmlspecialchars($c['event_title']) ?></td>
+            <td><?= htmlspecialchars($c['content']) ?></td>
+            <td><?= htmlspecialchars($c['created_at']) ?></td>
+            <td><a class="btn red">Remove</a></td>
+        </tr>
         <?php endforeach; ?>
-    </table>
+    </tbody>
+</table>
+
+    </div>
 </section>
+
 <?php require_once __DIR__ . '/../../includes/footer.php'; ?>

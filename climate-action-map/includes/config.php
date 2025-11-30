@@ -1,6 +1,6 @@
 <?php
 // ========================================================
-// DATABASE CONFIGURATION
+// DATABASE CONFIG
 // ========================================================
 
 const DB_HOST = 'localhost';
@@ -9,14 +9,13 @@ const DB_USER = 'root';
 const DB_PASS = '';
 
 // ========================================================
-// APPLICATION NAME
+// APP CONFIG
 // ========================================================
 
 const APP_NAME = 'Climate Action & Participation Map';
-
-// ========================================================
-// ROUTING BASE URL (important for local development)
-// ========================================================
-
 const BASE_URL = '/web-project/climate-action-map';
-?>
+
+// ========================================================
+// IMPORTANT: DO NOT include db.php here!
+// db.php will include this file, not the other way around.
+// ========================================================
