@@ -1,41 +1,48 @@
 <?php
 require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/config.php';
 
 $pdo = getPDO();
 
-// 1) Raw token al
-if (!isset($_GET['token'])) {
-    die("Invalid or expired token.");
+$token = $_GET['token'] ?? '';
+
+if (!$token) {
+    exit("Invalid or expired token.");
 }
 
-$raw = $_GET['token'];
-$hash = hash("sha256", $raw);
+// Token hashle
+$hash = hash("sha256", $token);
 
-// 2) DB’de arama
-$stmt = $pdo->prepare("
-    SELECT id, reset_expires
-    FROM users 
-    WHERE reset_token=?
-    LIMIT 1
-");
+// DB'de ara
+$stmt = $pdo->prepare("SELECT * FROM users WHERE reset_token = ? AND reset_expires > NOW() LIMIT 1");
 $stmt->execute([$hash]);
 $user = $stmt->fetch();
 
-if (!$user || strtotime($user['reset_expires']) < time()) {
-    die("Invalid or expired token.");
+if (!$user) {
+    exit("Invalid or expired token.");
 }
 
-// 3) POST geldiyse şifreyi değiştir
+// Eğer POST ile yeni şifre gönderilmişse
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $pass = $_POST['password'] ?? '';
 
-    $newPass = password_hash($_POST['password'], PASSWORD_BCRYPT);
+    if (strlen($pass) < 6) {
+        echo "Password too short.";
+        exit;
+    }
 
-    $pdo->prepare("
-        UPDATE users
-        SET password_hash=?, reset_token=NULL, reset_expires=NULL
-        WHERE id=?
-    ")->execute([$newPass, $user['id']]);
+    $hashedPass = password_hash($pass, PASSWORD_DEFAULT);
 
-    echo "Password changed.";
+    $pdo->prepare("UPDATE users SET password=?, reset_token=NULL, reset_expires=NULL WHERE id=?")
+        ->execute([$hashedPass, $user['id']]);
+
+    echo "Password updated successfully.";
     exit;
 }
+?>
+
+<form method="POST">
+    <h2>Set New Password</h2>
+    <input type="password" name="password" placeholder="New Password" required>
+    <button type="submit">Update Password</button>
+</form>

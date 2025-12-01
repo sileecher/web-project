@@ -45,14 +45,13 @@ if ($user) {
             );
         };
 
-        // SMTP SETTINGS
-        $mail->isSMTP();
-        $mail->Host       = 'smtp.gmail.com';
-        $mail->SMTPAuth   = true;
-        $mail->Username   = 'unabdulhamid17849@gmail.com';
-        $mail->Password   = 'dndtvhdqyzfuoqf'; // ← BOŞLUKSUZ ŞEKLİ
-        $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
-        $mail->Port       = 465;
+        	$mail->isSMTP();
+			$mail->Host       = 'smtp.gmail.com';
+			$mail->SMTPAuth   = true;
+			$mail->Username   = 'unabdulhamid17849@gmail.com';
+			$mail->Password   = 'oairbisuayezmfwn';
+			$mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
+			$mail->Port       = 465;
 
         // MAIL BİLGİLERİ
         $mail->setFrom('unabdulhamid17849@gmail.com', 'Climate Action Map');

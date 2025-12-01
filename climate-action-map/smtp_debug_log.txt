@@ -229,3 +229,76 @@ CLIENT -> SERVER: QUIT
 SERVER -> CLIENT: 221 2.0.0 closing connection 5b1f17b1804b1-4791164ceecsm204874785e9.14 - gsmtp
 
 SMTP Error: Could not authenticate.
+SERVER -> CLIENT: 220 smtp.gmail.com ESMTP 5b1f17b1804b1-4791165b1fesm243022605e9.15 - gsmtp
+
+CLIENT -> SERVER: EHLO localhost
+
+SERVER -> CLIENT: 250-smtp.gmail.com at your service, [88.232.131.79]
+250-SIZE 35882577
+250-8BITMIME
+250-AUTH LOGIN PLAIN XOAUTH2 PLAIN-CLIENTTOKEN OAUTHBEARER XOAUTH
+250-ENHANCEDSTATUSCODES
+250-PIPELINING
+250-CHUNKING
+250 SMTPUTF8
+
+CLIENT -> SERVER: AUTH LOGIN
+
+SERVER -> CLIENT: 334 VXNlcm5hbWU6
+
+CLIENT -> SERVER: [credentials hidden]
+SERVER -> CLIENT: 334 UGFzc3dvcmQ6
+
+CLIENT -> SERVER: [credentials hidden]
+SERVER -> CLIENT: 235 2.7.0 Accepted
+
+CLIENT -> SERVER: MAIL FROM:<unabdulhamid17849@gmail.com>
+
+SERVER -> CLIENT: 250 2.1.0 OK 5b1f17b1804b1-4791165b1fesm243022605e9.15 - gsmtp
+
+CLIENT -> SERVER: RCPT TO:<coxoya6927@bialode.com>
+
+SERVER -> CLIENT: 250 2.1.5 OK 5b1f17b1804b1-4791165b1fesm243022605e9.15 - gsmtp
+
+CLIENT -> SERVER: DATA
+
+SERVER -> CLIENT: 354 Go ahead 5b1f17b1804b1-4791165b1fesm243022605e9.15 - gsmtp
+
+CLIENT -> SERVER: Date: Mon, 1 Dec 2025 15:58:13 +0100
+
+CLIENT -> SERVER: To: coxoya6927@bialode.com
+
+CLIENT -> SERVER: From: Climate Action Map <unabdulhamid17849@gmail.com>
+
+CLIENT -> SERVER: Subject: Reset Your Password
+
+CLIENT -> SERVER: Message-ID: <Th57rYrzGI4p06CWDeeBVZo17e3tPNgajZ5bQB92k@localhost>
+
+CLIENT -> SERVER: X-Mailer: PHPMailer 6.12.0 (https://github.com/PHPMailer/PHPMailer)
+
+CLIENT -> SERVER: MIME-Version: 1.0
+
+CLIENT -> SERVER: Content-Type: text/html; charset=iso-8859-1
+
+CLIENT -> SERVER: 
+
+CLIENT -> SERVER: 
+
+CLIENT -> SERVER:             <h2>Password Reset</h2>
+
+CLIENT -> SERVER:             <p>Click the link below to reset your password:</p>
+
+CLIENT -> SERVER:             <a href='/web-project/climate-action-map/public/reset_password.php?token=69a194c141d5f43fd144dc3b2e8e1f0f1362cf4647af9295e25468423849f71c'>/web-project/climate-action-map/public/reset_password.php?token=69a194c141d5f43fd144dc3b2e8e1f0f1362cf4647af9295e25468423849f71c</a>
+
+CLIENT -> SERVER:         
+
+CLIENT -> SERVER: 
+
+CLIENT -> SERVER: .
+
+SERVER -> CLIENT: 250 2.0.0 OK  1764601096 5b1f17b1804b1-4791165b1fesm243022605e9.15 - gsmtp
+
+CLIENT -> SERVER: QUIT
+
+SERVER -> CLIENT: 221 2.0.0 closing connection 5b1f17b1804b1-4791165b1fesm243022605e9.15 - gsmtp
+
