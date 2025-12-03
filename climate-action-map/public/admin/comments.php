@@ -44,7 +44,14 @@ $comments = $pdo->query("
             <td><?= htmlspecialchars($c['event_title']) ?></td>
             <td><?= htmlspecialchars($c['content']) ?></td>
             <td><?= htmlspecialchars($c['created_at']) ?></td>
-            <td><a class="btn red">Remove</a></td>
+            <td>
+    		<a class="btn red"
+       		href="comments.php?delete=<?= $c['id'] ?>"
+       		onclick="return confirm('Delete this comment?');">
+        		Remove
+    		</a>
+	    </td>
+
         </tr>
         <?php endforeach; ?>
     </tbody>

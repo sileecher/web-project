@@ -201,7 +201,13 @@ $participants = $participantsStmt->fetchAll();
    7) COMMENTS
 ============================================================ */
 $commentsStmt = $pdo->prepare("
-    SELECT c.*, u.name
+    SELECT 
+        c.id,
+        c.user_id,
+        c.content,
+        c.created_at,
+        c.edited_at,
+        u.name
     FROM comments c
     JOIN users u ON u.id = c.user_id
     WHERE c.event_id = ? AND c.is_deleted = 0
@@ -320,7 +326,7 @@ if ($lat && $lng) {
             <!-- FRONT -->
             <div class="participant-card-face participant-card-front">
 
-                <img class="avatar" src="<?= htmlspecialchars($avatar) ?>" alt="profile">
+               <img class="avatar" src="<?= htmlspecialchars($p['avatar_url']) ?>" alt="profile">
 
                 <div class="info">
                     <strong><?= htmlspecialchars($p['name']) ?></strong>
@@ -412,9 +418,8 @@ if ($lat && $lng) {
     <?php endif; ?>
 </section>
 
-
 <!-- ============================================================
-     COMMENTS
+     COMMENTS 
 ============================================================ -->
 <section class="card comments-section" id="comments">
     <h2>Comments</h2>
@@ -424,15 +429,66 @@ if ($lat && $lng) {
 
     <?php else: ?>
         <div class="comments-list">
+
             <?php foreach ($comments as $c): ?>
                 <div class="comment-item">
+
                     <div class="comment-meta">
                         <strong><?= htmlspecialchars($c['name']) ?></strong>
                         <span><?= htmlspecialchars(date("M d, Y H:i", strtotime($c['created_at']))) ?></span>
                     </div>
-                    <p class="comment-body"><?= nl2br(htmlspecialchars($c['content'])) ?></p>
+
+<div class="comment-body" data-id="<?= $c['id'] ?>">
+
+    <!-- Normal text -->
+    <span class="comment-text">
+        <?= nl2br(htmlspecialchars($c['content'])) ?>
+    </span>
+
+    <?php if (!empty($c['edited_at'])): ?>
+        <span class="comment-edited" style="color:gray;font-size:12px;">
+            (edited)
+        </span>
+    <?php endif; ?>
+
+    <!-- Textarea for edit (hidden default) -->
+    <textarea class="comment-edit-area"
+              style="display:none; width:100%; margin-top:6px; background:#0f1f1b; color:white; border:1px solid #0a6; padding:6px; border-radius:6px;"></textarea>
+
+    <!-- Save / Cancel (hidden default) -->
+    <div class="comment-edit-actions"
+         style="display:none; margin-top:6px; justify-content:flex-end; gap:8px;">
+         
+        <button class="btn-small comment-save-btn"
+                style="background:#0a8; color:white; padding:4px 10px; border-radius:4px;">
+            Save
+        </button>
+
+        <button class="btn-small comment-cancel-btn"
+                style="background:#333; color:white; padding:4px 10px; border-radius:4px;">
+            Cancel
+        </button>
+    </div>
+
+</div>
+
+
+                    <!-- EDIT & DELETE BUTTONS -->
+                    <?php if ($userId && $userId == $c['user_id']): ?>
+                        <div class="comment-actions" style="margin-top:6px; display:flex; gap:10px;">
+                            <button class="btn-small comment-edit-btn" data-id="<?= $c['id'] ?>">Edit</button>
+
+                            <button class="btn-small comment-delete-btn"
+                                    data-id="<?= $c['id'] ?>"
+                                    style="background:#400; color:#faa;">
+                                Delete
+                            </button>
+                        </div>
+                    <?php endif; ?>
+
                 </div>
             <?php endforeach; ?>
+
         </div>
     <?php endif; ?>
 
@@ -448,7 +504,6 @@ if ($lat && $lng) {
         <p>Please <a class="login-inline" href="login.php">login</a> to comment.</p>
     <?php endif; ?>
 </section>
-
 
 <!-- ============================================================
      WEATHER & AIR QUALITY
@@ -472,12 +527,131 @@ if ($lat && $lng) {
 
 </main>
 
+<!-- ============================================================
+     EDIT COMMENT MODAL
+============================================================ -->
+
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.participant-card').forEach(card => {
-        card.addEventListener('click', () => card.classList.toggle('is-flipped'));
+document.addEventListener("DOMContentLoaded", () => {
+
+    // EDIT
+    document.querySelectorAll(".comment-edit-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const id = btn.dataset.id;
+            const body = document.querySelector(`.comment-body[data-id="${id}"]`);
+            if (!body) return;
+
+            const text = body.querySelector(".comment-text");
+            const actions = body.querySelector(".comment-edit-actions");
+
+            // İlk kez edite girerken orijinal metni sakla
+            if (!text.dataset.original) {
+                text.dataset.original = text.innerText;
+            }
+
+            text.contentEditable = "true";
+            text.focus();
+
+            // Beyaz kutuyu kaldır
+            text.style.outline = "none";
+            text.style.border = "none";
+            text.style.background = "transparent";
+
+            // Hafif alt çizgi istiyorsan:
+            // text.style.borderBottom = "1px solid #0f6";
+
+            actions.style.display = "flex";
+        });
     });
+
+    // CANCEL
+    document.addEventListener("click", e => {
+        if (!e.target.classList.contains("comment-cancel-btn")) return;
+
+        const body = e.target.closest(".comment-body");
+        const text = body.querySelector(".comment-text");
+        const actions = body.querySelector(".comment-edit-actions");
+
+        if (text.dataset.original) {
+            text.innerText = text.dataset.original;
+        }
+
+        text.contentEditable = "false";
+        text.style.border = "none";
+        text.style.outline = "none";
+        text.style.background = "transparent";
+
+        actions.style.display = "none";
+    });
+
+    // SAVE
+    document.addEventListener("click", e => {
+        if (!e.target.classList.contains("comment-save-btn")) return;
+
+        const body = e.target.closest(".comment-body");
+        const id = body.dataset.id;
+        const text = body.querySelector(".comment-text");
+        const actions = body.querySelector(".comment-edit-actions");
+        const newText = text.innerText.trim();
+
+        fetch("update_comment.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: `id=${encodeURIComponent(id)}&content=${encodeURIComponent(newText)}`
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.success) {
+                text.dataset.original = newText;
+                text.contentEditable = "false";
+                text.style.border = "none";
+                text.style.outline = "none";
+                text.style.background = "transparent";
+                actions.style.display = "none";
+
+                let edited = body.querySelector(".comment-edited");
+                if (!edited) {
+                    edited = document.createElement("span");
+                    edited.className = "comment-edited";
+                    edited.style.color = "gray";
+                    edited.style.fontSize = "12px";
+                    edited.innerText = "(edited)";
+                    body.appendChild(edited);
+                }
+            } else {
+                alert("Failed to update comment.");
+            }
+        })
+        .catch(() => alert("Failed to update comment."));
+    });
+
+    // DELETE
+    document.querySelectorAll(".comment-delete-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            if (!confirm("Delete this comment?")) return;
+
+            const id = btn.dataset.id;
+
+            fetch("delete_comment.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: `id=${encodeURIComponent(id)}`
+            })
+            .then(r => r.json())
+            .then(res => {
+                if (res.success) {
+                    btn.closest(".comment-item").remove();
+                } else {
+                    alert("Failed to delete comment.");
+                }
+            })
+            .catch(() => alert("Failed to delete comment."));
+        });
+    });
+
 });
 </script>
+
+
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

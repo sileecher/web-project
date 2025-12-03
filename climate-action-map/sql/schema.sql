@@ -1,7 +1,3 @@
--- ----------------------------------------
---   CLEAN & FINAL SCHEMA FOR THE PROJECT
---   Climate Action & Participation Map
--- ----------------------------------------
 
 DROP DATABASE IF EXISTS climate_action_map;
 CREATE DATABASE climate_action_map
@@ -10,9 +6,7 @@ CREATE DATABASE climate_action_map
 
 USE climate_action_map;
 
--- ===============================
 -- USERS
--- ===============================
 CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -32,9 +26,7 @@ CREATE TABLE users (
     reset_expires DATETIME
 );
 
--- ===============================
 -- EVENTS
--- ===============================
 CREATE TABLE events (
     id INT AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(200) NOT NULL,
@@ -54,9 +46,7 @@ CREATE TABLE events (
     FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- ===============================
 -- EVENT PARTICIPANTS
--- ===============================
 CREATE TABLE event_participants (
     id INT AUTO_INCREMENT PRIMARY KEY,
     event_id INT NOT NULL,
@@ -72,9 +62,7 @@ CREATE TABLE event_participants (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- ===============================
 -- EVENT FEEDBACK
--- ===============================
 CREATE TABLE event_feedback (
     id INT AUTO_INCREMENT PRIMARY KEY,
     event_id INT NOT NULL,
@@ -89,9 +77,7 @@ CREATE TABLE event_feedback (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- ===============================
 -- COMMENTS
--- ===============================
 CREATE TABLE comments (
     id INT AUTO_INCREMENT PRIMARY KEY,
     event_id INT NOT NULL,
@@ -104,9 +90,11 @@ CREATE TABLE comments (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- ===============================
+ALTER TABLE comments
+    ADD COLUMN edited_at DATETIME NULL AFTER created_at;
+
+
 -- DEFAULT ADMIN USER
--- ===============================
 INSERT INTO users (
     name, email, password_hash, role, city, avatar_url, bio, status
 ) VALUES (
@@ -120,9 +108,7 @@ INSERT INTO users (
     'active'
 );
 
--- ===============================
 -- SAMPLE EVENT
--- ===============================
 INSERT INTO events (
     title, type, description, city, address, latitude, longitude,
     date_time, capacity, created_by, status

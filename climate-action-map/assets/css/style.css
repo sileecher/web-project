@@ -1287,3 +1287,49 @@ a {
     border-radius: 6px;
     margin-bottom: 15px;
 }
+
+    .comment-edit-btn:hover {
+        text-decoration: underline;
+    }
+
+
+.comment-edit-actions {
+    display: none;
+    margin-top: 6px;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.comment-edit-btn,
+.comment-save-btn,
+.comment-cancel-btn,
+.comment-delete-btn {
+    background: rgba(0, 255, 180, 0.1);
+    border: 1px solid rgba(0, 255, 180, 0.4);
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    color: #0f8;
+}
+
+.comment-delete-btn {
+    border-color: rgba(255,80,80,0.4);
+    color: #f55;
+}
+
+    .comment-delete-btn:hover {
+        background: rgba(255,80,80,0.15);
+    }
+
+.comment-save-btn:hover,
+.comment-cancel-btn:hover,
+.comment-edit-btn:hover {
+    background: rgba(0, 255, 180, 0.2);
+}
+
+.comment-text[contenteditable="true"] {
+    outline: none !important;
+    border: none !important;
+    background: transparent !important;
+}
