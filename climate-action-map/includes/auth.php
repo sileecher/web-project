@@ -23,6 +23,22 @@ function current_user_id() {
 function isLoggedIn(): bool {
     return isset($_SESSION['user']);
 }
+/* --------------------------------------
+      CHECK LOGIN(ACTIVE/DEACTIVE)
+-------------------------------------- */
+function requireActiveUser() {
+  if (!isset($_SESSION['user'])) {
+    header("Location: login.php");
+    exit;
+  }
+
+  if ($_SESSION['user']['status'] !== 'active') {
+    session_destroy();
+    header("Location: login.php?error=inactive");
+    exit;
+  }
+}
+
 
 /* --------------------------------------
    ADMIN CHECK

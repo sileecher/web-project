@@ -6,15 +6,6 @@
 </footer>
 
 <script>
-for (let i = 0; i < 18; i++) {
-  const leaf = document.createElement("div");
-  leaf.className = "leaf";
-  leaf.textContent = "🍁";
-  leaf.style.left = Math.random() * 100 + "vw";
-  leaf.style.animationDelay = (Math.random() * 8) + "s";
-  leaf.style.animationDuration = (7 + Math.random() * 5) + "s";
-  document.body.appendChild(leaf);
-}
 </script>
 
 <div id="quickview" class="quickview-overlay">

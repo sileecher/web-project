@@ -30,7 +30,9 @@
 }
 
 html, body {
-    height: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
 }
 
 body {
@@ -40,8 +42,16 @@ body {
     background-attachment: fixed;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-    overflow-x: hidden;
+    overflow-x: hidden; 
+    overflow-y: auto; 
+    display: block; 
+}
+
+.page-container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 20px 80px; /* Alttan biraz boşluk bırak ki sıkışmasın */
+    min-height: calc(100vh - var(--nav-height)); /* Sayfa az içerikli olsa bile en az ekran kadar olsun */
 }
 
     /* ============================================================
@@ -82,43 +92,41 @@ body.register-page::before {
 /* Falling leaves */
 .leaf-layer {
     pointer-events: none;
-    position: fixed;
-    inset: 0;
+    position: fixed; 
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
     z-index: -1;
+    overflow: hidden; 
 }
 
 .leaf {
     position: absolute;
-    width: 24px;
-    height: 24px;
-    opacity: 0.6;
-    animation: leafFall linear infinite;
-    font-size: 20px;
-    color: #7cff9c; /* açık yeşil */
-    text-shadow: 0 0 6px rgba(124, 255, 156, 0.9);
-    filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.6));
+    top: -50px;
+    will-change: transform;
 }
 
 @keyframes leafFall {
     0% {
-        transform: translateY(-10vh) translateX(0) rotate(0deg);
+        transform: translateY(0) rotate(0deg);
         opacity: 0;
     }
 
-    20% {
-        opacity: 0.3;
+    10% {
+        opacity: 0.5;
     }
 
-    50% {
+    90% {
         opacity: 0.5;
     }
 
     100% {
-        transform: translateY(110vh) translateX(50px) rotate(360deg);
+        /* Sayfanın altına (105vh) ulaştığında bitsin */
+        transform: translateY(105vh) translateX(var(--x-move)) rotate(var(--rot));
         opacity: 0;
     }
 }
-
 /* ============================================================
    HEADER
    ============================================================ */
@@ -1332,4 +1340,9 @@ a {
     outline: none !important;
     border: none !important;
     background: transparent !important;
+}
+
+.actions-col {
+    text-align: center;
+    padding-right: 40px;
 }

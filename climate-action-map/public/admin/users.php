@@ -5,12 +5,6 @@ require_once __DIR__ . '/../../includes/db.php';
 requireAdmin();
 $pdo = getPDO();
 
-if (isset($_GET['toggle'])) {
-    $id = (int)$_GET['toggle'];
-    $stmt = $pdo->prepare("UPDATE users SET status = IF(status='active','inactive','active') WHERE id=?");
-    $stmt->execute([$id]);
-}
-
 $users = $pdo->query('SELECT id, name, email, role, city, status, created_at FROM users ORDER BY created_at DESC')->fetchAll();
 ?>
 
@@ -27,7 +21,7 @@ $users = $pdo->query('SELECT id, name, email, role, city, status, created_at FRO
                     <th>City</th>
                     <th>Status</th>
                     <th>Joined Events</th>
-                    <th>Actions</th>
+                    <th class="actions-col">Actions</th>
                 </tr>
             </thead>
 
@@ -45,10 +39,15 @@ $users = $pdo->query('SELECT id, name, email, role, city, status, created_at FRO
                     <td><?= htmlspecialchars($u['city']) ?></td>
                     <td><?= htmlspecialchars($u['status']) ?></td>
                     <td><?= $count->fetchColumn() ?></td>
+			<td class="actions-col">
+    				<form method="post" action="toggle_user.php" style="display:inline">
+        			<input type="hidden" name="user_id" value="<?= $u['id'] ?>">
+        				<button class="btn blue" type="submit">
+            					<?= $u['status'] === 'active' ? 'Deactivate' : 'Activate' ?>
+        				</button>
+    				</form>
+			</td>
 
-                    <td>
-                        <a class="btn blue" href="?toggle=<?= $u['id'] ?>">Toggle Active</a>
-                    </td>
                 </tr>
 
             <?php endforeach; ?>

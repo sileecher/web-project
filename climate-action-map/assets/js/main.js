@@ -96,7 +96,7 @@ function initSmoothScroll() {
 }
 
 /* ============================================================
-   FALLING LEAVES • Codex Version
+                     FALLING LEAVES
 ============================================================ */
 
 function initFallingLeaves() {
@@ -106,31 +106,36 @@ function initFallingLeaves() {
     const leafTypes = ['🍂', '🍃', '🍁'];
 
     const spawnLeaf = () => {
-        const leaf = document.createElement('span');
+        const leaf = document.createElement('div'); 
         leaf.className = 'leaf';
         leaf.textContent = leafTypes[Math.floor(Math.random() * leafTypes.length)];
 
         const startLeft = Math.random() * 100;
         const drift = (Math.random() * 40 - 20) + 'vw';
-        const rotation = (Math.random() * 260 - 130) + 'deg';
-        const size = 14 + Math.random() * 10;
+        const rotation = (Math.random() * 360) + 'deg';
 
         leaf.style.left = startLeft + 'vw';
-        leaf.style.fontSize = size + 'px';
+        leaf.style.top = '-10px'; 
         leaf.style.setProperty('--x-move', drift);
         leaf.style.setProperty('--rot', rotation);
 
-        const duration = 8 + Math.random() * 8;
+        const duration = 7 + Math.random() * 5; 
         leaf.style.animationDuration = duration + 's';
 
         container.appendChild(leaf);
-        setTimeout(() => container.removeChild(leaf), duration * 1000);
+
+        setTimeout(() => {
+            if (leaf.parentElement) {
+                container.removeChild(leaf);
+            }
+        }, duration * 1000);
     };
 
-    for (let i = 0; i < 12; i++) {
-        setTimeout(spawnLeaf, i * 600);
+    for (let i = 0; i < 8; i++) {
+        setTimeout(spawnLeaf, i * 400);
     }
-    setInterval(spawnLeaf, 1500);
+
+    setInterval(spawnLeaf, 2000);
 }
 
 /* ============================================================
