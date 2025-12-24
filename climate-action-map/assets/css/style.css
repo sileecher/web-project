@@ -18,6 +18,7 @@
     --shadow-subtle: 0 10px 30px rgba(0,0,0,0.45);
     --blur-panel: 18px;
     --nav-height: 64px;
+    --bg-panel: rgba(7, 28, 22, 0.85);
 }
 
 
@@ -55,7 +56,7 @@ body {
 }
 
     /* ============================================================
-   LOGIN & REGISTER PAGES (Forest Background)
+                       LOGIN & REGISTER PAGES 
    ============================================================ */
 
     body.login-page,
@@ -122,7 +123,6 @@ body.register-page::before {
     }
 
     100% {
-        /* Sayfanın altına (105vh) ulaştığında bitsin */
         transform: translateY(105vh) translateX(var(--x-move)) rotate(var(--rot));
         opacity: 0;
     }
@@ -452,7 +452,6 @@ form textarea {
     backdrop-filter: blur(12px);
 }
 
-    /* inputları kısa yap */
     .auth-card input,
     .auth-card .input-with-icon input {
         width: 100%;
@@ -468,7 +467,6 @@ form textarea {
             text-decoration: underline;
         }
 
-    /* Login başlığı ortalansın */
     .auth-card h1 {
         text-align: center;
         margin-bottom: 20px;
@@ -487,7 +485,7 @@ form textarea {
     font-size: 15px;
     outline: none;
     transition: 0.2s;
-    appearance: none; /* ok işaretini yok eder */
+    appearance: none; 
 }
 
     .form-select:focus {
@@ -512,7 +510,7 @@ form textarea {
 
     .input-with-icon input {
         width: 100%;
-        padding-right: 42px; /* sağ boşluk ikon için */
+        padding-right: 42px; 
     }
 
 .icon-button {
@@ -812,23 +810,6 @@ form textarea {
     box-shadow: var(--shadow-soft);
 }
 
-.hero-text h1 {
-    font-size: 2.1rem;
-    margin-bottom: 10px;
-}
-
-.hero-text p {
-    color: var(--text-muted);
-    max-width: 520px;
-}
-
-.hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin: 16px 0;
-}
-
 .btn.ghost {
     background: transparent;
     border: 1px solid var(--accent);
@@ -908,6 +889,27 @@ form textarea {
 .home-section .section-header p {
     color: var(--text-muted);
     font-size: 0.9rem;
+}
+
+.hero-text-wide {
+    max-width: 720px;
+    text-align: left;
+}
+
+    .hero-text-wide h1 {
+        font-size: 3rem;
+        line-height: 1.15;
+        margin: 16px 0;
+    }
+
+    .hero-text-wide p {
+        margin-top: 14px;
+        font-size: 1.05rem;
+        color: var(--text-muted);
+    }
+
+.text-accent {
+    color: var(--accent);
 }
 
 
@@ -1167,7 +1169,6 @@ form textarea {
     background: rgba(60,180,140,0.20) !important;
 }
 
-/* ---- LOGIN SPACING FIX ---- */
 .auth-card .btn {
     margin-top: 30px !important;
 }
@@ -1346,3 +1347,560 @@ a {
     text-align: center;
     padding-right: 40px;
 }
+
+/* =========================
+   HOMEPAGE CORE
+========================= */
+
+.home-main {
+    display: flex;
+    flex-direction: column;
+    gap: 64px;
+    padding-bottom: 60px;
+}
+
+/* =========================
+   HERO
+========================= */
+
+
+.hero-card {
+    max-width: 720px;
+    padding: 48px 52px;
+    border-radius: 24px;
+    background: linear-gradient( 160deg, rgba(10, 36, 26, 0.9), rgba(2, 12, 8, 0.95) );
+    border: 1px solid rgba(77,240,207,0.35);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.65);
+}
+
+    .hero-card h1 {
+        font-size: 3rem;
+        line-height: 1.1;
+        margin: 14px 0;
+    }
+
+.text-accent {
+    color: var(--accent);
+    text-shadow: 0 0 18px rgba(77,240,207,0.35);
+}
+
+.hero-desc {
+    margin-top: 12px;
+    color: var(--text-muted);
+}
+
+.hero-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+/* =========================
+   SECTIONS
+========================= */
+
+.home-section {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* =========================
+   UNESCO CARD
+========================= */
+
+.unesco-card {
+    padding: 36px 40px;
+    border-radius: 20px;
+    background: rgba(8, 32, 24, 0.95);
+    border: 1px solid rgba(77,240,207,0.35);
+}
+
+.section-title {
+    font-size: 1.8rem;
+    margin-bottom: 16px;
+}
+
+.horizontal-cards {
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+    padding-bottom: 12px;
+    scroll-snap-type: x mandatory;
+}
+
+    .horizontal-cards::-webkit-scrollbar {
+        height: 6px;
+    }
+
+    .horizontal-cards::-webkit-scrollbar-thumb {
+        background: rgba(77,240,207,0.5);
+        border-radius: 999px;
+    }
+
+.work-card {
+    min-width: 280px;
+    max-width: 320px;
+    flex-shrink: 0;
+    scroll-snap-align: start;
+    background: rgba(6, 30, 22, 0.9);
+    border: 1px solid rgba(77,240,207,0.3);
+    border-radius: 18px;
+    padding: 20px;
+    transition: transform 0.3s ease;
+}
+
+    .work-card:hover {
+        transform: translateY(-4px);
+    }
+
+    .work-card h3 {
+        margin-bottom: 10px;
+        color: var(--accent);
+    }
+
+
+/* =========================
+   GLASS INFO CARD
+========================= */
+
+.glass-info-card {
+    padding: 44px 48px;
+    border-radius: 24px;
+    background: linear-gradient( 160deg, rgba(12, 40, 30, 0.75), rgba(3, 14, 10, 0.85) );
+    border: 1px solid rgba(77,240,207,0.35);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 28px 70px rgba(0,0,0,0.6);
+}
+
+.info-list {
+    margin-top: 18px;
+    list-style: none;
+    padding-left: 0;
+}
+
+    .info-list li {
+        padding-left: 18px;
+        margin-bottom: 10px;
+        position: relative;
+        color: var(--text-muted);
+    }
+
+        .info-list li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+        }
+
+.carousel {
+    width: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+}
+
+    .carousel::-webkit-scrollbar {
+        height: 6px;
+    }
+
+    .carousel::-webkit-scrollbar-thumb {
+        background: rgba(77,240,207,0.5);
+        border-radius: 999px;
+    }
+
+.carousel-track {
+    display: flex;
+    gap: 24px;
+    width: max-content;
+    padding-bottom: 14px;
+}
+
+.work-card {
+    width: min(90vw, 720px); /* ⬅ TEK KART GÖRÜNÜR */
+    flex-shrink: 0;
+    scroll-snap-align: center;
+    background: rgba(6, 30, 22, 0.92);
+    border: 1px solid rgba(77,240,207,0.35);
+    border-radius: 22px;
+    padding: 28px 30px;
+    transition: transform 0.3s ease;
+}
+
+    .work-card h3 {
+        font-size: 1.4rem;
+        margin-bottom: 12px;
+        color: var(--accent);
+    }
+
+    .work-card p {
+        font-size: 1.05rem;
+        color: var(--text-muted);
+        line-height: 1.6;
+    }
+
+
+/* =========================
+   EXPLORE CTA
+========================= */
+
+.explore-section {
+    text-align: center;
+}
+
+    .explore-section p {
+        max-width: 520px;
+        margin: 0 auto 22px;
+    }
+
+.explore-btn {
+    padding: 14px 36px;
+    font-size: 1.05rem;
+}
+
+.hero-content {
+    max-width: 620px;
+    margin-left: 120px; /* sola yaslandı */
+}
+
+    .hero-content h1 {
+        font-size: 3rem;
+        line-height: 1.15;
+    }
+
+    .hero-content .accent {
+        color: var(--accent);
+    }
+
+/* =========================
+   REVEAL ON SCROLL
+========================= */
+
+.reveal-on-scroll {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.8s cubic-bezier(0.17, 0.55, 0.55, 1);
+}
+
+    .reveal-on-scroll.revealed {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+/* =========================
+   CARD CAROUSEL (REAL ONE)
+========================= */
+
+.carousel-wrapper {
+    position: relative;
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.carousel-window {
+    overflow: hidden;
+    width: 100%;
+}
+
+.carousel-track {
+    display: flex;
+    transition: transform 0.45s ease;
+}
+
+.work-card {
+    min-width: 100%;
+    padding: 36px 40px;
+    background: rgba(6, 30, 22, 0.92);
+    border: 1px solid rgba(77,240,207,0.35);
+    border-radius: 24px;
+}
+
+.carousel-btn {
+    background: rgba(77,240,207,0.15);
+    border: 1px solid rgba(77,240,207,0.45);
+    color: var(--accent);
+    font-size: 32px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.carousel-btn:hover {
+    background: rgba(77,240,207,0.35);
+}
+
+.carousel-btn:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+/*========================
+         Slider
+ ==========================*/
+
+.how-it-works {
+    margin: 120px auto;
+    max-width: 1000px;
+}
+
+.slider-wrapper {
+    position: relative;
+    margin-top: 40px;
+}
+
+.slider-viewport {
+    overflow: hidden; /* YARIM GÖRÜNMEYİ BİTİRİR */
+}
+
+.slider-track {
+    display: flex;
+    transition: transform 0.4s ease;
+}
+
+.slide-card {
+    min-width: 100%; /* TEK KART */
+    padding: 40px;
+    border-radius: 18px;
+    background: rgba(6, 32, 24, 0.9);
+    border: 1px solid rgba(77,240,207,0.3);
+}
+
+    .slide-card h3 {
+        color: var(--accent);
+        margin-bottom: 12px;
+    }
+
+
+.how-it-works {
+    margin: 120px auto;
+    max-width: 1000px;
+}
+
+.slider-wrapper {
+    position: relative;
+    margin-top: 40px;
+}
+
+.slider-viewport {
+    overflow: hidden; /* YARIM GÖRÜNMEYİ BİTİRİR */
+}
+
+.slider-track {
+    display: flex;
+    transition: transform 0.4s ease;
+}
+
+.slide-card {
+    min-width: 100%; /* TEK KART */
+    padding: 40px;
+    border-radius: 18px;
+    background: rgba(6, 32, 24, 0.9);
+    border: 1px solid rgba(77,240,207,0.3);
+}
+
+    .slide-card h3 {
+        color: var(--accent);
+        margin-bottom: 12px;
+    }
+
+
+/* HERO */
+
+.hero-content {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 40px;
+}
+
+.hero-panel {
+    width: 100%;
+    padding: 80px 0; /* yukarı-aşağı nefes */
+    background: linear-gradient( 160deg, rgba(10, 36, 26, 0.92), rgba(2, 12, 8, 0.97) );
+}
+
+.hero-content {
+    max-width: 720px;
+    margin-left: clamp(24px, 8vw, 120px);
+    padding-right: 40px;
+}
+
+
+.hero-desc {
+    margin-top: 14px;
+    font-size: 1.05rem;
+    color: var(--text-muted);
+}
+
+.hero-actions {
+    margin-top: 26px;
+}
+
+/* SECTIONS */
+.home-section {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.section-title {
+    font-size: 1.8rem;
+    margin-bottom: 18px;
+}
+
+/* FEATURES */
+.features-grid {
+    display: grid;
+    gap: 18px;
+}
+
+@media (min-width: 768px) {
+    .features-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* GLASS CARD */
+.glass-info-card {
+    padding: 40px 44px;
+    border-radius: 22px;
+    background: linear-gradient( 160deg, rgba(12,40,30,0.75), rgba(3,14,10,0.85) );
+    border: 1px solid rgba(77,240,207,0.35);
+    backdrop-filter: blur(14px);
+}
+
+/* REVEAL */
+.reveal-on-scroll {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: all 0.8s ease;
+}
+
+    .reveal-on-scroll.revealed {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+
+.stat {
+    display: flex;
+    flex-direction: column;
+}
+
+.hero-stats {
+    display: flex;
+    gap: 40px;
+    margin-top: 36px;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.stat-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+
+/*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&*/
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 120px;
+}
+
+
+.hero-stats {
+    display: flex;
+    gap: 48px;
+    margin-top: 40px;
+}
+
+.stat-number {
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.stat-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+.event-img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 12px;
+}
+
+/* =========================
+   HERO – FIXED VERSION
+========================= */
+
+/* 1. TÜM SAYFAYI KAPLAYAN HERO YAPISI */
+.hero-immersive {
+    width: 100%;
+    min-height: 100vh; /* Ekranın tam boyunu kaplar */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Arka plana derinlik katan gradient */
+    background: radial-gradient(circle at 20% 30%, #052e1f 0%, #020c08 100%);
+    margin: 0;
+    padding: 0;
+}
+
+    /* 2. ORTADAKİ PANELİN SAYFAYA YAYILMASI */
+    .hero-immersive .hero-inner {
+        width: 100%;
+        max-width: 1400px; /* Daha geniş, ferah bir görünüm */
+        padding: 100px 60px;
+        margin: 20px;
+        /* Cam efekti (Glassmorphism) */
+        background: rgba(255, 255, 255, 0.01);
+        border-radius: 40px; /* Köşeleri biraz daha yumuşattık */
+        border: 1px solid rgba(77, 240, 207, 0.15);
+        backdrop-filter: blur(20px);
+        box-shadow: 0 40px 100px rgba(0,0,0,0.4);
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr; /* Yazı ve stats/görsel yan yana */
+        gap: 40px;
+        align-items: center;
+    }
+
+/* 3. MOBİL UYUM (Sıkışıklığı Önlemek İçin) */
+@media (max-width: 992px) {
+    .hero-immersive .hero-inner {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding: 60px 30px;
+    }
+}
+
+/* 4. REVEAL ANIMASYONU FIX */
+.reveal-on-scroll {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+    .reveal-on-scroll.revealed {
+        opacity: 1;
+        transform: translateY(0);
+    }

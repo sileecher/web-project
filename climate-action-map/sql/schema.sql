@@ -46,6 +46,12 @@ CREATE TABLE events (
     FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE CASCADE
 );
 
+ALTER TABLE events
+ADD COLUMN image_path VARCHAR(255) DEFAULT '/assets/img/pic1.jpg' AFTER description,
+ADD COLUMN trees_planted INT DEFAULT 0 AFTER capacity,
+ADD COLUMN area_cleaned_m2 INT DEFAULT 0 AFTER trees_planted;
+
+
 -- EVENT PARTICIPANTS
 CREATE TABLE event_participants (
     id INT AUTO_INCREMENT PRIMARY KEY,
