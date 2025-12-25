@@ -38,8 +38,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($title && $type && $city && $date && $capacity > 0) {
         $stmt = $pdo->prepare("
             INSERT INTO events
-            (title, type, description, city, address, latitude, longitude, date_time, capacity, created_by, status, created_at)
-            VALUES (?,?,?,?,?,?,?,?,?,?, 'pending', NOW())
+		(title, type, description, city, address, latitude, longitude, date_time, capacity, created_by, status, created_at)
+		VALUES (?,?,?,?,?,?,?,?,?,?, 'pending', NOW())
         ");
         $stmt->execute([$title, $type, $description, $city, $address, $lat, $lng, $date, $capacity, $user['id']]);
         $message = 'Event submitted for admin approval!';

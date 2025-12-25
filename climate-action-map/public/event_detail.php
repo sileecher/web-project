@@ -5,6 +5,9 @@ require_once __DIR__ . '/../includes/auth.php';
 
 $pdo = getPDO();
 
+$user   = currentUser();
+$userId = $user ? (int)$user['id'] : null;
+
 /* ============================================================
    1) LOAD EVENT
 ============================================================ */
@@ -13,7 +16,7 @@ $eventId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 $stmt = $pdo->prepare("
     SELECT e.*, 
            u.name AS organizer_name,
-           (e.capacity - COUNT(ep.id)) AS remaining
+           (e.capacity - COUNT(DISTINCT ep.id)) AS remaining
     FROM events e
     JOIN users u ON u.id = e.created_by
     LEFT JOIN event_participants ep ON ep.event_id = e.id
@@ -23,15 +26,20 @@ $stmt = $pdo->prepare("
 $stmt->execute([$eventId]);
 $event = $stmt->fetch();
 
-if (!$event || $event['status'] !== 'approved') {
+$isOrganizer = ($userId && $event && (int)$event['created_by'] === $userId);
+$isAdmin     = ($user && $user['role'] === 'admin');
+
+if (
+    !$event ||
+    ($event['status'] !== 'approved' && !$isOrganizer && !$isAdmin)
+) {
     echo "<h2>Event not found.</h2>";
-    require_once __DIR__ . '/../includes/footer.php';
     exit;
 }
 
-$userId = current_user_id();
 $errors = [];
 $messages = [];
+
 
 /* ============================================================
    2) COMMENT HANDLER (MUST BE FIRST)
@@ -63,19 +71,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_comment'])) {
 $isJoined = false;
 $userAnswer = null;
 
-$check = $pdo->prepare("
-    SELECT answer
-    FROM event_participants
-    WHERE event_id = ? AND user_id = ?
-");
-$check->execute([$eventId, $userId]);
-$row = $check->fetch();
+if ($userId) {
+    $check = $pdo->prepare("
+        SELECT answer
+        FROM event_participants
+        WHERE event_id = ? AND user_id = ?
+        LIMIT 1
+    ");
+    $check->execute([$eventId, $userId]);
+    $row = $check->fetch();
 
-if ($row) {
-    $isJoined = true;
-    $userAnswer = $row['answer'];
+    if ($row) {
+        $isJoined = true;
+        $userAnswer = $row['answer'];
+    }
 }
-
+	
 /* ============================================================
    4) JOIN EVENT HANDLER
 ============================================================ */
@@ -188,7 +199,12 @@ if ($userId && $isJoined) {
    6) PARTICIPANTS
 ============================================================ */
 $participantsStmt = $pdo->prepare("
-    SELECT u.name, u.avatar_url, u.bio, ep.answer
+    SELECT 
+        u.id,
+        u.name,
+        u.avatar_url,
+        u.bio,
+        ep.answer
     FROM event_participants ep
     JOIN users u ON u.id = ep.user_id
     WHERE ep.event_id = ?
@@ -243,8 +259,18 @@ if ($lat && $lng) {
 <!-- ============================================================
      EVENT HEADER
 ============================================================ -->
-<section class="event-header card">
+	<section class="event-header card">
+
     <h1><?= htmlspecialchars($event['title']) ?></h1>
+
+    <?php if ($isOrganizer): ?>
+        <div class="organizer-actions" style="margin-top:8px;">
+            <a href="edit_event.php?id=<?= $eventId ?>" class="btn-small">
+                Edit Event
+            </a>
+        </div>
+    <?php endif; ?>
+
 
     <p>
         <?= htmlspecialchars($event['type']) ?> •
@@ -282,11 +308,14 @@ if ($lat && $lng) {
         </div>
     <?php endif; ?>
 
-    <?php if (!$userId): ?>
-        <p>Please <a class="login-inline" href="login.php">login</a> to join.</p>
+    	<?php if ($isOrganizer): ?>
+    <p>You are the organizer of this event.</p>
 
-    <?php elseif ($isJoined): ?>
-        <p>You already joined this event.</p>
+<?php elseif (!$userId): ?>
+    <p>Please <a class="login-inline" href="login.php">login</a> to join.</p>
+
+<?php elseif ($isJoined): ?>
+    <p>You already joined this event.</p>
 
         <?php if ($userAnswer): ?>
             <h3>Your Note</h3>

@@ -1904,3 +1904,60 @@ a {
         opacity: 1;
         transform: translateY(0);
     }
+
+/* =========================
+   HERO GRID LAYOUT
+========================= */
+
+.hero-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 0.7fr;
+    gap: 48px;
+    align-items: center;
+}
+
+.hero-left h1 {
+    font-size: 3rem;
+    line-height: 1.1;
+}
+
+.hero-stats-box {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(77,240,207,0.25);
+    border-radius: 22px;
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.stat-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.05rem;
+}
+
+    .stat-row strong {
+        font-size: 1.6rem;
+        color: var(--accent);
+        min-width: 48px;
+    }
+
+    .stat-row span {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+
+/* MOBİL */
+@media (max-width: 900px) {
+    .hero-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-stats-box {
+        margin-top: 24px;
+    }
+}

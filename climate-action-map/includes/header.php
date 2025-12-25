@@ -3,6 +3,7 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/helpers.php';
+$user = isLoggedIn() ? currentUser() : null;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -46,7 +47,6 @@ require_once __DIR__ . '/helpers.php';
                 $u = currentUser();
                 $rawAvatar = $u['avatar_url'] ?? '';
 
-                // Varsayılan/bozuk avatar durumlarını normalize et
                 if (!$rawAvatar || strpos($rawAvatar, 'assets/img/default-avatar.png') !== false) {
                     $avatar = BASE_URL . '/uploads/avatars/default.jpg';
                 } elseif (strpos($rawAvatar, 'http://') === 0 || strpos($rawAvatar, 'https://') === 0) {
@@ -59,6 +59,10 @@ require_once __DIR__ . '/helpers.php';
                     $avatar = BASE_URL . '/uploads/avatars/' . $rawAvatar;
                 }
             ?>
+
+		<?php if ($user): ?>
+    				<a href="organizer_dashboard.php">My Events</a>
+		<?php endif; ?>
 
             <a href="<?= BASE_URL ?>/public/profile_edit.php" class="profile-avatar">
                 <img src="<?= htmlspecialchars($avatar) ?>" class="avatar-small" alt="avatar">
