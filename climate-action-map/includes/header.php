@@ -61,7 +61,7 @@ $user = isLoggedIn() ? currentUser() : null;
             ?>
 
 		<?php if ($user): ?>
-    				<a href="organizer_dashboard.php">My Events</a>
+    				<a href="<?= BASE_URL ?>/public/organizer_dashboard.php">My Events</a>
 		<?php endif; ?>
 
             <a href="<?= BASE_URL ?>/public/profile_edit.php" class="profile-avatar">

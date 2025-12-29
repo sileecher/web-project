@@ -48,13 +48,6 @@ body {
     display: block; 
 }
 
-.page-container {
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 24px 20px 80px; /* Alttan biraz boşluk bırak ki sıkışmasın */
-    min-height: calc(100vh - var(--nav-height)); /* Sayfa az içerikli olsa bile en az ekran kadar olsun */
-}
-
     /* ============================================================
                        LOGIN & REGISTER PAGES 
    ============================================================ */
@@ -90,43 +83,6 @@ body.register-page::before {
     z-index: -5;
 }
 
-/* Falling leaves */
-.leaf-layer {
-    pointer-events: none;
-    position: fixed; 
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    z-index: -1;
-    overflow: hidden; 
-}
-
-.leaf {
-    position: absolute;
-    top: -50px;
-    will-change: transform;
-}
-
-@keyframes leafFall {
-    0% {
-        transform: translateY(0) rotate(0deg);
-        opacity: 0;
-    }
-
-    10% {
-        opacity: 0.5;
-    }
-
-    90% {
-        opacity: 0.5;
-    }
-
-    100% {
-        transform: translateY(105vh) translateX(var(--x-move)) rotate(var(--rot));
-        opacity: 0;
-    }
-}
 /* ============================================================
    HEADER
    ============================================================ */
@@ -197,8 +153,10 @@ body.register-page::before {
 .page-container {
     max-width: 1120px;
     margin: 24px auto 48px;
-    padding: 0 20px 40px;
+    padding: 24px 20px 80px;
+    min-height: calc(100vh - var(--nav-height));
 }
+
 
 /* ============================================================
    TYPOGRAPHY
@@ -317,6 +275,11 @@ p {
         width: 100%;
     }
 
+    a:not(.btn):hover {
+    color: #66e5ff;
+    }
+
+    
 /* ============================================================
    ALERTS
    ============================================================ */
@@ -677,17 +640,6 @@ form textarea {
 }
 
 /*Admin panel*/
-.admin-table {
-    width: 100%;
-    background: #0f1f1a;
-    border-collapse: collapse;
-    color: #bfffe5;
-}
-
-    .admin-table th, .admin-table td {
-        padding: 12px;
-        border-bottom: 1px solid #1f3a32;
-    }
 
 .btn.green {
     background: #28c98a;
@@ -792,8 +744,8 @@ form textarea {
 .home-main {
     display: flex;
     flex-direction: column;
-    gap: 32px;
-    padding-bottom: 40px;
+    gap: 64px;
+    padding-bottom: 60px;
 }
 
 .hero-green {
@@ -814,24 +766,6 @@ form textarea {
     background: transparent;
     border: 1px solid var(--accent);
     color: var(--accent);
-}
-
-.hero-stats {
-    display: flex;
-    gap: 18px;
-    margin-top: 10px;
-}
-
-.hero-stats .stat-number {
-    font-size: 1.4rem;
-    font-weight: 600;
-    color: var(--accent-2);
-}
-
-.hero-stats .stat-label {
-    display: block;
-    font-size: 0.8rem;
-    color: var(--text-muted);
 }
 
 .hero-side-card {
@@ -867,17 +801,6 @@ form textarea {
     color: var(--accent);
 }
 
-.features-grid {
-    display: grid;
-    gap: 18px;
-}
-
-@media (min-width: 768px) {
-    .features-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-}
-
 .feature-card {
     background: radial-gradient(circle at top left, rgba(6, 30, 22, 0.96), rgba(1, 8, 6, 0.98));
 }
@@ -908,15 +831,10 @@ form textarea {
         color: var(--text-muted);
     }
 
-.text-accent {
-    color: var(--accent);
-}
-
-
 /* ============================
    PARTICIPANT FLIP CARDS
 ============================ */
-.participant-card {
+.participant-flip {
     position: relative;
     perspective: 1000px;
     padding: 0;
@@ -939,7 +857,7 @@ form textarea {
     gap: 12px;
 }
 
-.participant-card-face {
+.participant-flip-face {
     position: absolute;
     inset: 0;
     backface-visibility: hidden;
@@ -1108,38 +1026,6 @@ form textarea {
     box-shadow: 0 16px 40px rgba(34,197,94,0.45);
 }
 
-/* ============================
-   HOME LEAF LAYER
-============================ */
-.leaf-layer {
-    pointer-events: none;
-    position: fixed;
-    inset: 0;
-    background:
-        radial-gradient(circle at 10% 20%, rgba(74,222,128,0.12) 0, transparent 55%),
-        radial-gradient(circle at 80% 30%, rgba(45,212,191,0.12) 0, transparent 55%),
-        radial-gradient(circle at 20% 80%, rgba(22,163,74,0.15) 0, transparent 55%);
-    opacity: 0.9;
-    mix-blend-mode: screen;
-    z-index: -1;
-    animation: leafDrift 18s linear infinite alternate;
-}
-
-@keyframes leafDrift {
-    0% {
-        transform: translate3d(0,0,0);
-        filter: hue-rotate(0deg);
-    }
-    50% {
-        transform: translate3d(0,-6px,0);
-        filter: hue-rotate(6deg);
-    }
-    100% {
-        transform: translate3d(0,4px,0);
-        filter: hue-rotate(-4deg);
-    }
-}
-
 
 /* ---- UI FIX: ADMIN TABLE MODERN SPACING ---- */
 .admin-table {
@@ -1250,11 +1136,6 @@ a {
     text-decoration: none;
     transition: 0.2s;
 }
-
-    a:hover {
-        color: #66e5ff; /* hover daha açık mavi */
-    }
-
     /*===========================================
                 Reset password panel
     =============================================*/
@@ -1349,17 +1230,6 @@ a {
 }
 
 /* =========================
-   HOMEPAGE CORE
-========================= */
-
-.home-main {
-    display: flex;
-    flex-direction: column;
-    gap: 64px;
-    padding-bottom: 60px;
-}
-
-/* =========================
    HERO
 ========================= */
 
@@ -1385,17 +1255,6 @@ a {
     text-shadow: 0 0 18px rgba(77,240,207,0.35);
 }
 
-.hero-desc {
-    margin-top: 12px;
-    color: var(--text-muted);
-}
-
-.hero-actions {
-    display: flex;
-    gap: 12px;
-    margin-top: 22px;
-}
-
 /* =========================
    SECTIONS
 ========================= */
@@ -1406,6 +1265,7 @@ a {
     padding: 0 20px;
 }
 
+
 /* =========================
    UNESCO CARD
 ========================= */
@@ -1415,11 +1275,6 @@ a {
     border-radius: 20px;
     background: rgba(8, 32, 24, 0.95);
     border: 1px solid rgba(77,240,207,0.35);
-}
-
-.section-title {
-    font-size: 1.8rem;
-    margin-bottom: 16px;
 }
 
 .horizontal-cards {
@@ -1440,14 +1295,13 @@ a {
     }
 
 .work-card {
-    min-width: 280px;
-    max-width: 320px;
+    width: min(90vw, 720px);
     flex-shrink: 0;
-    scroll-snap-align: start;
-    background: rgba(6, 30, 22, 0.9);
-    border: 1px solid rgba(77,240,207,0.3);
-    border-radius: 18px;
-    padding: 20px;
+    scroll-snap-align: center;
+    background: rgba(6, 30, 22, 0.92);
+    border: 1px solid rgba(77,240,207,0.35);
+    border-radius: 22px;
+    padding: 36px 40px;
     transition: transform 0.3s ease;
 }
 
@@ -1456,23 +1310,22 @@ a {
     }
 
     .work-card h3 {
-        margin-bottom: 10px;
+        font-size: 1.4rem;
+        margin-bottom: 12px;
         color: var(--accent);
     }
+
+    .work-card p {
+        font-size: 1.05rem;
+        color: var(--text-muted);
+        line-height: 1.6;
+    }
+
 
 
 /* =========================
    GLASS INFO CARD
 ========================= */
-
-.glass-info-card {
-    padding: 44px 48px;
-    border-radius: 24px;
-    background: linear-gradient( 160deg, rgba(12, 40, 30, 0.75), rgba(3, 14, 10, 0.85) );
-    border: 1px solid rgba(77,240,207,0.35);
-    backdrop-filter: blur(16px);
-    box-shadow: 0 28px 70px rgba(0,0,0,0.6);
-}
 
 .info-list {
     margin-top: 18px;
@@ -1510,37 +1363,6 @@ a {
         border-radius: 999px;
     }
 
-.carousel-track {
-    display: flex;
-    gap: 24px;
-    width: max-content;
-    padding-bottom: 14px;
-}
-
-.work-card {
-    width: min(90vw, 720px); /* ⬅ TEK KART GÖRÜNÜR */
-    flex-shrink: 0;
-    scroll-snap-align: center;
-    background: rgba(6, 30, 22, 0.92);
-    border: 1px solid rgba(77,240,207,0.35);
-    border-radius: 22px;
-    padding: 28px 30px;
-    transition: transform 0.3s ease;
-}
-
-    .work-card h3 {
-        font-size: 1.4rem;
-        margin-bottom: 12px;
-        color: var(--accent);
-    }
-
-    .work-card p {
-        font-size: 1.05rem;
-        color: var(--text-muted);
-        line-height: 1.6;
-    }
-
-
 /* =========================
    EXPLORE CTA
 ========================= */
@@ -1560,8 +1382,9 @@ a {
 }
 
 .hero-content {
-    max-width: 620px;
-    margin-left: 120px; /* sola yaslandı */
+    max-width: 720px;
+    margin-left: clamp(24px, 8vw, 120px);
+    padding-right: 40px;
 }
 
     .hero-content h1 {
@@ -1573,20 +1396,6 @@ a {
         color: var(--accent);
     }
 
-/* =========================
-   REVEAL ON SCROLL
-========================= */
-
-.reveal-on-scroll {
-    opacity: 0;
-    transform: translateY(30px);
-    transition: all 0.8s cubic-bezier(0.17, 0.55, 0.55, 1);
-}
-
-    .reveal-on-scroll.revealed {
-        opacity: 1;
-        transform: translateY(0);
-    }
 
 /* =========================
    CARD CAROUSEL (REAL ONE)
@@ -1611,14 +1420,6 @@ a {
     transition: transform 0.45s ease;
 }
 
-.work-card {
-    min-width: 100%;
-    padding: 36px 40px;
-    background: rgba(6, 30, 22, 0.92);
-    border: 1px solid rgba(77,240,207,0.35);
-    border-radius: 24px;
-}
-
 .carousel-btn {
     background: rgba(77,240,207,0.15);
     border: 1px solid rgba(77,240,207,0.45);
@@ -1639,6 +1440,22 @@ a {
     opacity: 0.3;
     cursor: default;
 }
+
+/* =========================
+   Reveal on scroll
+========================= */
+
+.reveal-on-scroll {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+    .reveal-on-scroll.revealed {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
 
 /*========================
          Slider
@@ -1677,57 +1494,12 @@ a {
     }
 
 
-.how-it-works {
-    margin: 120px auto;
-    max-width: 1000px;
-}
-
-.slider-wrapper {
-    position: relative;
-    margin-top: 40px;
-}
-
-.slider-viewport {
-    overflow: hidden; /* YARIM GÖRÜNMEYİ BİTİRİR */
-}
-
-.slider-track {
-    display: flex;
-    transition: transform 0.4s ease;
-}
-
-.slide-card {
-    min-width: 100%; /* TEK KART */
-    padding: 40px;
-    border-radius: 18px;
-    background: rgba(6, 32, 24, 0.9);
-    border: 1px solid rgba(77,240,207,0.3);
-}
-
-    .slide-card h3 {
-        color: var(--accent);
-        margin-bottom: 12px;
-    }
-
-
 /* HERO */
-
-.hero-content {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 0 40px;
-}
 
 .hero-panel {
     width: 100%;
     padding: 80px 0; /* yukarı-aşağı nefes */
     background: linear-gradient( 160deg, rgba(10, 36, 26, 0.92), rgba(2, 12, 8, 0.97) );
-}
-
-.hero-content {
-    max-width: 720px;
-    margin-left: clamp(24px, 8vw, 120px);
-    padding-right: 40px;
 }
 
 
@@ -1738,15 +1510,12 @@ a {
 }
 
 .hero-actions {
+    display: flex;
+    gap: 12px;
     margin-top: 26px;
 }
 
 /* SECTIONS */
-.home-section {
-    max-width: 1000px;
-    margin: 0 auto;
-    padding: 0 20px;
-}
 
 .section-title {
     font-size: 1.8rem;
@@ -1754,64 +1523,6 @@ a {
 }
 
 /* FEATURES */
-.features-grid {
-    display: grid;
-    gap: 18px;
-}
-
-@media (min-width: 768px) {
-    .features-grid {
-        grid-template-columns: repeat(3, 1fr);
-    }
-}
-
-/* GLASS CARD */
-.glass-info-card {
-    padding: 40px 44px;
-    border-radius: 22px;
-    background: linear-gradient( 160deg, rgba(12,40,30,0.75), rgba(3,14,10,0.85) );
-    border: 1px solid rgba(77,240,207,0.35);
-    backdrop-filter: blur(14px);
-}
-
-/* REVEAL */
-.reveal-on-scroll {
-    opacity: 0;
-    transform: translateY(32px);
-    transition: all 0.8s ease;
-}
-
-    .reveal-on-scroll.revealed {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
-
-.stat {
-    display: flex;
-    flex-direction: column;
-}
-
-.hero-stats {
-    display: flex;
-    gap: 40px;
-    margin-top: 36px;
-}
-
-.stat-number {
-    font-size: 2rem;
-    font-weight: 700;
-    color: var(--accent);
-}
-
-.stat-label {
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
-
-/*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&*/
 
 .features-grid {
     display: grid;
@@ -1822,11 +1533,34 @@ a {
     padding: 0 120px;
 }
 
+@media (max-width: 768px) {
+    .features-grid {
+        grid-template-columns: 1fr;
+        padding: 0 20px;
+    }
+}
+
+
+/* GLASS CARD */
+
+.glass-info-card {
+    padding: 44px 48px;
+    border-radius: 24px;
+    background: linear-gradient( 160deg, rgba(12, 40, 30, 0.75), rgba(3, 14, 10, 0.85) );
+    border: 1px solid rgba(77,240,207,0.35);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 28px 70px rgba(0,0,0,0.6);
+}
 
 .hero-stats {
     display: flex;
     gap: 48px;
     margin-top: 40px;
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
 }
 
 .stat-number {
@@ -1841,6 +1575,10 @@ a {
     text-transform: uppercase;
     color: var(--text-muted);
 }
+
+/*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&*/
+
+
 .event-img {
     width: 100%;
     height: 160px;
@@ -1893,17 +1631,6 @@ a {
     }
 }
 
-/* 4. REVEAL ANIMASYONU FIX */
-.reveal-on-scroll {
-    opacity: 0;
-    transform: translateY(30px);
-    transition: all 1s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-    .reveal-on-scroll.revealed {
-        opacity: 1;
-        transform: translateY(0);
-    }
 
 /* =========================
    HERO GRID LAYOUT
@@ -1935,6 +1662,7 @@ a {
     display: flex;
     align-items: center;
     gap: 12px;
+    font-size: 1.05rem;
     font-size: 1.05rem;
 }
 

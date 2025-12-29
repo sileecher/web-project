@@ -49,7 +49,9 @@ CREATE TABLE events (
 ALTER TABLE events
 ADD COLUMN image_path VARCHAR(255) DEFAULT '/assets/img/pic1.jpg' AFTER description,
 ADD COLUMN trees_planted INT DEFAULT 0 AFTER capacity,
-ADD COLUMN area_cleaned_m2 INT DEFAULT 0 AFTER trees_planted;
+ADD COLUMN area_cleaned_m2 INT DEFAULT 0 AFTER trees_planted,
+ADD COLUMN finished_at DATETIME NULL,
+ADD COLUMN impact_locked TINYINT(1) DEFAULT 0;
 
 
 -- EVENT PARTICIPANTS

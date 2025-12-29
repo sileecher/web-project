@@ -25,6 +25,11 @@ $stmt = $pdo->prepare("
 ");
 $stmt->execute([$eventId]);
 $event = $stmt->fetch();
+$eventHasFinished = $event
+    ? (strtotime($event['date_time']) < time())
+    : false;
+
+$impactLocked = !empty($event['impact_locked']);
 
 $isOrganizer = ($userId && $event && (int)$event['created_by'] === $userId);
 $isAdmin     = ($user && $user['role'] === 'admin');
@@ -39,6 +44,9 @@ if (
 
 $errors = [];
 $messages = [];
+
+
+/*--------------------------------------------------------*/
 
 
 /* ============================================================
@@ -146,13 +154,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['leave'])) {
 ============================================================ */
 $feedbackRow = null;
 $feedbackFlash = "";
-$eventHasFinished = false;
 
 if ($userId && $isJoined) {
 
-    $eventTimestamp = strtotime($event['date_time']);
-    $nowTimestamp   = time();
-    $eventHasFinished = ($eventTimestamp < $nowTimestamp);
+	if ($eventHasFinished && empty($event['finished_at'])) {
+    $stmt = $pdo->prepare("UPDATE events SET finished_at = NOW() WHERE id = ?");
+    $stmt->execute([$eventId]);
+    $event['finished_at'] = date('Y-m-d H:i:s');
+}
+
 
     if ($eventHasFinished) {
 
@@ -194,6 +204,36 @@ if ($userId && $isJoined) {
         }
     }
 }
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_impact'])) {
+
+    if (!($isOrganizer || $isAdmin)) {
+        $errors[] = "Unauthorized.";
+    } elseif (!$eventHasFinished) {
+        $errors[] = "Event is not finished yet.";
+    } elseif ($impactLocked) {
+        $errors[] = "Impact data already submitted.";
+    } else {
+
+        $trees = (int)$_POST['trees_planted'];
+        $area  = (int)$_POST['area_cleaned_m2'];
+
+        $stmt = $pdo->prepare("
+            UPDATE events
+            SET trees_planted = ?,
+                area_cleaned_m2 = ?,
+                impact_locked = 1
+            WHERE id = ?
+        ");
+        $stmt->execute([$trees, $area, $eventId]);
+
+        $messages[] = "Impact data saved.";
+        $event['trees_planted'] = $trees;
+        $event['area_cleaned_m2'] = $area;
+    }
+}
+$impactLocked = !empty($event['impact_locked']);
+
 
 /* ============================================================
    6) PARTICIPANTS
@@ -265,9 +305,6 @@ if ($lat && $lng) {
 
     <?php if ($isOrganizer): ?>
         <div class="organizer-actions" style="margin-top:8px;">
-            <a href="edit_event.php?id=<?= $eventId ?>" class="btn-small">
-                Edit Event
-            </a>
         </div>
     <?php endif; ?>
 
@@ -349,38 +386,38 @@ if ($lat && $lng) {
 
     <div class="participants-grid">
     <?php foreach ($participants as $p): ?>
-    <div class="participant-card">
-        <div class="participant-card-inner">
+<div class="participant-card participant-flip">
+    <div class="participant-card-inner">
 
-            <!-- FRONT -->
-            <div class="participant-card-face participant-card-front">
+        <!-- FRONT -->
+        <div class="participant-flip-face participant-card-front">
 
-               <img class="avatar" src="<?= htmlspecialchars($p['avatar_url']) ?>" alt="profile">
+            <img class="avatar" src="<?= htmlspecialchars($p['avatar_url']) ?>" alt="profile">
 
-                <div class="info">
-                    <strong><?= htmlspecialchars($p['name']) ?></strong>
+            <div class="info">
+                <strong><?= htmlspecialchars($p['name']) ?></strong>
 
-                    <?php if (!empty($p['answer'])): ?>
-                        <p class="bio"><?= htmlspecialchars($p['answer']) ?></p>
-                    <?php endif; ?>
-                </div>
-
-            </div>
-
-            <!-- BACK -->
-            <div class="participant-card-face participant-card-back">
-                <div class="participant-card-back-inner">
-                    <h4>About this participant</h4>
-                    <p>
-                        <?= $p['bio']
-                            ? nl2br(htmlspecialchars($p['bio']))
-                            : 'No bio provided yet.' ?>
-                    </p>
-                </div>
+                <?php if (!empty($p['answer'])): ?>
+                    <p class="bio"><?= htmlspecialchars($p['answer']) ?></p>
+                <?php endif; ?>
             </div>
 
         </div>
+
+        <!-- BACK -->
+        <div class="participant-flip-face participant-card-back">
+            <div class="participant-card-back-inner">
+                <h4>About this participant</h4>
+                <p>
+                    <?= $p['bio']
+                        ? nl2br(htmlspecialchars($p['bio']))
+                        : 'No bio provided yet.' ?>
+                </p>
+            </div>
+        </div>
+
     </div>
+</div>
 <?php endforeach; ?>
 
     <?php if (empty($participants)): ?>
@@ -446,6 +483,48 @@ if ($lat && $lng) {
 
     <?php endif; ?>
 </section>
+
+<?php if ($impactLocked): ?>
+<div class="card" style="margin-top:20px;">
+    <h3>Event Impact</h3>
+    <p>🌳 Trees planted: <strong><?= (int)$event['trees_planted'] ?></strong></p>
+    <p>🧹 Area cleaned: <strong><?= (int)$event['area_cleaned_m2'] ?> m²</strong></p>
+</div>
+<?php endif; ?>
+
+
+<!-- ==============================================================================
+		EVENT HAS FİNİSHED? CONTROL
+=================================================================================== -->
+
+<?php if ($eventHasFinished): ?>
+    <div class="badge soft" style="margin-top:8px;">
+        Event has finished
+    </div>
+<?php endif; ?>
+
+<?php if (($isOrganizer || $isAdmin) && $eventHasFinished && !$impactLocked): ?>
+<section class="card" style="margin-top:24px;">
+    <h2>Event Impact Data</h2>
+
+    <form method="POST">
+        <div class="form-group">
+            <label>Trees Planted</label>
+            <input type="number" name="trees_planted" min="0" required>
+        </div>
+
+        <div class="form-group">
+            <label>Area Cleaned (m²)</label>
+            <input type="number" name="area_cleaned_m2" min="0" required>
+        </div>
+
+        <button class="btn" name="save_impact">
+            Save Impact Data
+        </button>
+    </form>
+</section>
+<?php endif; ?>
+
 
 <!-- ============================================================
      COMMENTS 
@@ -533,6 +612,7 @@ if ($lat && $lng) {
         <p>Please <a class="login-inline" href="login.php">login</a> to comment.</p>
     <?php endif; ?>
 </section>
+
 
 <!-- ============================================================
      WEATHER & AIR QUALITY
