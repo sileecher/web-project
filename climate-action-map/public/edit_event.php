@@ -1,71 +1,121 @@
 <?php
-session_start();
-require_once "../includes/db.php";
+require_once __DIR__ . '/../includes/header.php';
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/db.php';
 
-if (!isset($_SESSION['user_id'])) {
-    die("Unauthorized");
+requireLogin();
+
+$pdo = getPDO();
+$user = currentUser();
+$userId = (int)$user['id'];
+
+/* ============================
+   EVENT ID
+============================ */
+$eventId = (int)($_GET['id'] ?? 0);
+if (!$eventId) {
+    die('Event ID missing');
 }
 
-if (!isset($_GET['id'])) {
-    die("Event ID missing");
-}
-
-$eventId = (int)$_GET['id'];
-
-/* Event'i çek */
-$stmt = $pdo->prepare("SELECT * FROM events WHERE id = ?");
+/* ============================
+   FETCH EVENT
+============================ */
+$stmt = $pdo->prepare("
+    SELECT *
+    FROM events
+    WHERE id = ?
+");
 $stmt->execute([$eventId]);
 $event = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$event) {
-    die("Event not found");
+    die('Event not found');
 }
 
-/* Organizer kontrolü */
-if ($event['organizer_id'] != $_SESSION['user_id']) {
-    die("Access denied");
+/* ============================
+   AUTHORIZATION
+============================ */
+/*
+    Allow edit if:
+    - Admin
+    - OR event creator
+*/
+if (
+    !isAdmin() &&
+    (int)$event['created_by'] !== $userId
+) {
+    die('Unauthorized');
 }
 
-/* Form submit */
+/* ============================
+   FINISHED LOCK
+============================ */
+$isFinished =
+    $event['finished_at'] !== null ||
+    strtotime($event['date_time']) < time();
+
+if ($isFinished) {
+    die('Finished events cannot be edited');
+}
+
+/* ============================
+   FORM SUBMIT
+============================ */
+$errors = [];
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $title   = $_POST['title'];
-    $city    = $_POST['city'];
-    $address = $_POST['address'];
-    $date    = $_POST['date_time'];
 
-    $update = $pdo->prepare("
-        UPDATE events
-        SET title = ?, city = ?, address = ?, date_time = ?
-        WHERE id = ?
-    ");
+    $title   = trim($_POST['title'] ?? '');
+    $city    = trim($_POST['city'] ?? '');
+    $address = trim($_POST['address'] ?? '');
+    $date    = trim($_POST['date_time'] ?? '');
 
-    $update->execute([
-        $title,
-        $city,
-        $address,
-        $date,
-        $eventId
-    ]);
+    if ($title === '' || $city === '' || $date === '') {
+        $errors[] = 'Please fill all required fields.';
+    }
 
-    header("Location: my_events.php");
-    exit;
+    $eventDate = strtotime($date);
+    if (!$eventDate || $eventDate <= time()) {
+        $errors[] = 'Event date must be in the future.';
+    }
+
+    if (empty($errors)) {
+
+        $update = $pdo->prepare("
+            UPDATE events
+            SET
+                title = ?,
+                city = ?,
+                address = ?,
+                date_time = ?,
+                status = 'pending'
+            WHERE id = ?
+        ");
+
+        $update->execute([
+            $title,
+            $city,
+            $address,
+            $date,
+            $eventId
+        ]);
+
+        header("Location: organizer_dashboard.php"); 
+        exit;
+    }
 }
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Edit Event</title>
-    <link rel="stylesheet" href="assets/css/style.css">
-</head>
-<body>
-
-<?php include "../includes/header.php"; ?>
-
-<main class="container">
-
+<section class="card">
     <h1>Edit Event</h1>
+
+    <?php if ($errors): ?>
+        <div class="alert error">
+            <?php foreach ($errors as $e): ?>
+                <p><?= htmlspecialchars($e) ?></p>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
 
     <form method="post" class="form-card">
 
@@ -79,25 +129,66 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <label>Address</label>
         <input type="text" name="address"
-               value="<?= htmlspecialchars($event['address']) ?>" required>
+               value="<?= htmlspecialchars($event['address']) ?>">
 
         <label>Date & Time</label>
         <input type="datetime-local" name="date_time"
-               value="<?= date('Y-m-d\TH:i', strtotime($event['date_time'])) ?>" required>
+               value="<?= date('Y-m-d\TH:i', strtotime($event['date_time'])) ?>"
+               required>
+		<div class="edit-actions">
+    <button type="submit" class="btn-primary">
+        Save Changes
+    </button>
 
-        <button type="submit" class="btn-primary">
-            Save Changes
-        </button>
-
-        <a href="my_events.php" class="btn-secondary">
-            Cancel
-        </a>
-
+    <a href="organizer_dashboard.php" class="btn-secondary">
+        Cancel
+    </a>
+</div>
     </form>
+</section>
 
-</main>
+<?php require_once __DIR__ . '/../includes/footer.php'; ?>
 
-<?php include "../includes/footer.php"; ?>
 
-</body>
-</html>
+<style>
+/* === Edit Event Buttons === */
+.edit-actions {
+    display: flex;
+    gap: 14px;
+    margin-top: 18px;
+}
+
+/* Save */
+.btn-primary {
+    padding: 10px 26px;
+    background: linear-gradient(135deg, #41e3c2, #2edbb5);
+    color: #001a14;
+    font-weight: 600;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(65,227,194,0.25);
+    transition: 0.2s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 30px rgba(65,227,194,0.35);
+}
+
+/* Cancel */
+.btn-secondary {
+    padding: 10px 22px;
+    color: #9fb5aa;
+    border-radius: 14px;
+    border: 1px solid rgba(166, 194, 182, 0.35);
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.btn-secondary:hover {
+    color: #ffffff;
+    border-color: #4df0cf;
+    background: rgba(77,240,207,0.08);
+}
+</style>

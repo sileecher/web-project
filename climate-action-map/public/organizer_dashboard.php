@@ -16,6 +16,7 @@ $stmt = $pdo->prepare("
         e.status,
         e.date_time,
         e.capacity,
+        e.finished_at,
         COUNT(ep.id) AS joined_count
     FROM events e
     LEFT JOIN event_participants ep ON ep.event_id = e.id
@@ -46,20 +47,40 @@ $events = $stmt->fetchAll();
             <tbody>
 
             <?php foreach ($events as $e): ?>
+                <?php
+                    $isFinished =
+                        $e['finished_at'] !== null
+                        || strtotime($e['date_time']) < time();
+                ?>
                 <tr>
-                    <td><?= htmlspecialchars($e['title']) ?></td>
+                    <td>
+                        <?= htmlspecialchars($e['title']) ?>
+                        <?php if ($isFinished): ?>
+                            <span class="badge finished">Finished</span>
+                        <?php endif; ?>
+                    </td>
+
                     <td><?= date('M d, Y H:i', strtotime($e['date_time'])) ?></td>
+
                     <td>
                         <span class="status <?= htmlspecialchars($e['status']) ?>">
                             <?= ucfirst(htmlspecialchars($e['status'])) ?>
                         </span>
                     </td>
-                    <td><?= (int)$e['joined_count'] ?> / <?= (int)$e['capacity'] ?></td>
-                    <td>
-                        <a class="btn-small" href="event_detail.php?id=<?= (int)$e['id'] ?>">View</a>
 
-                        <?php if ($e['status'] !== 'approved'): ?>
-                            <a class="btn-small" href="edit_event.php?id=<?= (int)$e['id'] ?>">Edit</a>
+                    <td><?= (int)$e['joined_count'] ?> / <?= (int)$e['capacity'] ?></td>
+
+                    <td>
+                        <a class="btn-small"
+                           href="event_detail.php?id=<?= (int)$e['id'] ?>">
+                            View
+                        </a>
+
+                        <?php if (!$isFinished): ?>
+                            <a class="btn-small"
+                               href="edit_event.php?id=<?= (int)$e['id'] ?>">
+                                Edit
+                            </a>
                         <?php endif; ?>
                     </td>
                 </tr>
@@ -71,11 +92,28 @@ $events = $stmt->fetchAll();
 </section>
 
 <style>
-.event-table { width: 100%; border-collapse: collapse; }
-.event-table th, .event-table td { padding: 10px; border-bottom: 1px solid #244; }
+.event-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.event-table th,
+.event-table td {
+    padding: 10px;
+    border-bottom: 1px solid #244;
+}
+
 .status.approved { color: #4cffb0; }
 .status.pending  { color: #ffd166; }
 .status.rejected { color: #ff6b6b; }
+
+.badge.finished {
+    margin-left: 6px;
+    padding: 2px 8px;
+    font-size: 12px;
+    border-radius: 8px;
+    background: #444;
+    color: #fff;
+}
 </style>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

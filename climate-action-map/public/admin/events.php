@@ -2,48 +2,74 @@
 require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/header.php';
 require_once __DIR__ . '/../../includes/db.php';
-requireAdmin();
 
+requireAdmin();
 $pdo = getPDO();
 
 /* ============================
-   STATUS FILTER
+   FILTERS
 ============================ */
 $statusFilter = $_GET['status'] ?? 'all';
+$search       = trim($_GET['search'] ?? '');
 
 /* ============================
-   ACTIONS (APPROVE / REJECT / DELETE)
+   ACTIONS
 ============================ */
 if (isset($_GET['approve'])) {
-    $id = (int)$_GET['approve'];
-    $pdo->prepare("UPDATE events SET status='approved' WHERE id=?")->execute([$id]);
-    header("Location: " . BASE_URL . "/public/admin/events.php");
+    $pdo->prepare("UPDATE events SET status='approved' WHERE id=?")
+        ->execute([(int)$_GET['approve']]);
+    header("Location: events.php");
     exit;
 }
 
 if (isset($_GET['reject'])) {
-    $id = (int)$_GET['reject'];
-    $pdo->prepare("UPDATE events SET status='rejected' WHERE id=?")->execute([$id]);
-    header("Location: " . BASE_URL . "/public/admin/events.php");
+    $pdo->prepare("UPDATE events SET status='rejected' WHERE id=?")
+        ->execute([(int)$_GET['reject']]);
+    header("Location: events.php");
     exit;
 }
 
 if (isset($_GET['delete'])) {
-    $id = (int)$_GET['delete'];
-    $pdo->prepare("DELETE FROM events WHERE id=?")->execute([$id]);
-    header("Location: " . BASE_URL . "/public/admin/events.php");
+    $pdo->prepare("DELETE FROM events WHERE id=?")
+        ->execute([(int)$_GET['delete']]);
+    header("Location: events.php");
+    exit;
+}
+
+/* FORCE FINISH */
+if (isset($_GET['force_finish'])) {
+    $pdo->prepare("
+        UPDATE events
+        SET finished_at = NOW(),
+            impact_locked = 1
+        WHERE id = ?
+    ")->execute([(int)$_GET['force_finish']]);
+
+    header("Location: events.php");
     exit;
 }
 
 /* ============================
-   FILTER BUILD
+   QUERY BUILD
 ============================ */
-$where = "";
+$whereParts = [];
 $params = [];
 
+/* status filter */
 if (in_array($statusFilter, ['pending','approved','rejected'], true)) {
-    $where = "WHERE e.status = ?";
+    $whereParts[] = "e.status = ?";
     $params[] = $statusFilter;
+}
+
+/* search filter */
+if ($search !== '') {
+    $whereParts[] = "e.title LIKE ?";
+    $params[] = "%$search%";
+}
+
+$where = '';
+if ($whereParts) {
+    $where = 'WHERE ' . implode(' AND ', $whereParts);
 }
 
 /* ============================
@@ -51,11 +77,11 @@ if (in_array($statusFilter, ['pending','approved','rejected'], true)) {
 ============================ */
 $sql = "
 SELECT 
-    e.*, 
+    e.*,
     u.name AS creator,
     COUNT(ep.id) AS participants
 FROM events e
-LEFT JOIN users u ON e.created_by = u.id
+LEFT JOIN users u ON u.id = e.created_by
 LEFT JOIN event_participants ep ON ep.event_id = e.id
 $where
 GROUP BY e.id
@@ -70,29 +96,41 @@ $events = $stmt->fetchAll();
 <main class="page">
     <h1>Manage Events</h1>
 
-    <!-- FILTER -->
-    <form method="GET" class="grid two-cols" style="align-items:center; margin-bottom:20px;">
-        <label>Status Filter
+    <!-- FILTER + SEARCH -->
+    <form method="GET" class="grid two-cols" style="align-items:end; margin-bottom:20px;">
+
+        <label>
+            Status
             <select name="status" onchange="this.form.submit()">
-                <option value="all"      <?= $statusFilter==='all' ? 'selected' : '' ?>>All</option>
-                <option value="pending"  <?= $statusFilter==='pending' ? 'selected' : '' ?>>Pending</option>
+                <option value="all" <?= $statusFilter==='all' ? 'selected' : '' ?>>All</option>
+                <option value="pending" <?= $statusFilter==='pending' ? 'selected' : '' ?>>Pending</option>
                 <option value="approved" <?= $statusFilter==='approved' ? 'selected' : '' ?>>Approved</option>
                 <option value="rejected" <?= $statusFilter==='rejected' ? 'selected' : '' ?>>Rejected</option>
             </select>
         </label>
 
-        <div class="full muted">
-            Approve events to make them visible in the public map.
-        </div>
+        <label>
+            Search Event
+            <div style="display:flex; gap:8px;">
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="Event title..."
+                    value="<?= htmlspecialchars($search) ?>"
+                >
+                <button type="submit" class="search-btn">Search</button>
+            </div>
+        </label>
+
     </form>
 
     <div class="table-responsive">
         <table class="admin-table">
             <tr>
                 <th>Title</th>
-                <th>Type</th>
                 <th>City</th>
                 <th>Status</th>
+                <th>Date</th>
                 <th>Capacity</th>
                 <th>Participants</th>
                 <th>Created By</th>
@@ -100,69 +138,87 @@ $events = $stmt->fetchAll();
             </tr>
 
             <?php foreach ($events as $e): ?>
-            <tr>
-                <td><?= htmlspecialchars($e['title']) ?></td>
-                <td><?= htmlspecialchars($e['type']) ?></td>
-                <td><?= htmlspecialchars($e['city']) ?></td>
-                <td><?= htmlspecialchars($e['status']) ?></td>
-                <td><?= (int)$e['capacity'] ?></td>
-                <td><?= (int)$e['participants'] ?></td>
-                <td><?= htmlspecialchars($e['creator']) ?></td>
+                <?php
+                    $isFinished =
+                        !empty($e['finished_at']) ||
+                        strtotime($e['date_time']) < time();
+                ?>
+                <tr>
+                    <td>
+                        <?= htmlspecialchars($e['title']) ?>
+                        <?php if ($isFinished): ?>
+                            <span class="badge finished">Finished</span>
+                        <?php endif; ?>
+                    </td>
 
-<td class="action-cell">
+                    <td><?= htmlspecialchars($e['city']) ?></td>
+                    <td><?= htmlspecialchars($e['status']) ?></td>
+                    <td><?= date('Y-m-d H:i', strtotime($e['date_time'])) ?></td>
+                    <td><?= (int)$e['capacity'] ?></td>
+                    <td><?= (int)$e['participants'] ?></td>
+                    <td><?= htmlspecialchars($e['creator']) ?></td>
 
-    <div class="dropdown">
-        <button class="dropdown-btn">⋮</button>
+                    <td class="action-cell">
+                        <div class="dropdown">
+                            <button class="dropdown-btn">⋮</button>
+                            <div class="dropdown-menu">
 
-        <div class="dropdown-menu">
+                                <?php if ($e['status'] === 'pending'): ?>
+                                    <a href="?approve=<?= $e['id'] ?>">Approve</a>
+                                    <a href="?reject=<?= $e['id'] ?>" class="danger">Reject</a>
+                                <?php endif; ?>
 
-            <?php if ($e['status'] === 'pending'): ?>
-                <a href="?approve=<?= $e['id'] ?>">Approve</a>
-                <a class="danger" href="?reject=<?= $e['id'] ?>">Reject</a>
-            <?php endif; ?>
+                                <a href="<?= BASE_URL ?>/public/event_detail.php?id=<?= $e['id'] ?>">View</a>
 
-            <a href="<?= BASE_URL ?>/public/event_detail.php?id=<?= $e['id'] ?>">View</a>
-            <a href="<?= BASE_URL ?>/public/admin/answers.php?event_id=<?= $e['id'] ?>">Answers</a>
-            <a href="<?= BASE_URL ?>/public/admin/event_feedback.php?event_id=<?= $e['id'] ?>">Feedback</a>
-            <a class="danger" href="?delete=<?= $e['id'] ?>" onclick="return confirm('Delete this event?');">Delete</a>
+                                <?php if (!$isFinished): ?>
+                                    <a href="?force_finish=<?= $e['id'] ?>" class="danger"
+                                       onclick="return confirm('Force finish this event?')">
+                                        Force Finish
+                                    </a>
+                                <?php endif; ?>
 
-        </div>
-    </div>
+                                <a href="?delete=<?= $e['id'] ?>" class="danger"
+                                   onclick="return confirm('Delete this event?')">
+                                    Delete
+                                </a>
 
-</td>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
 
-            </tr>
+                <!-- PARTICIPANTS -->
+                <tr>
+                    <td colspan="8" class="muted">
+                        <strong>Participants & Answers</strong><br>
 
-            <!-- PARTICIPANTS -->
-            <tr>
-                <td colspan="8" class="muted">
-                    <strong>Participants & Answers:</strong><br>
+                        <?php
+                        $q = $pdo->prepare("
+                            SELECT u.name, ep.answer
+                            FROM event_participants ep
+                            JOIN users u ON u.id = ep.user_id
+                            WHERE ep.event_id = ?
+                            ORDER BY ep.joined_at ASC
+                        ");
+                        $q->execute([$e['id']]);
+                        $rows = $q->fetchAll();
 
-                    <?php
-                    $q = $pdo->prepare("
-                        SELECT u.name, ep.answer
-                        FROM event_participants ep
-                        JOIN users u ON u.id=ep.user_id
-                        WHERE ep.event_id=?
-                        ORDER BY ep.joined_at ASC
-                    ");
-                    $q->execute([$e['id']]);
-                    $rows = $q->fetchAll();
-
-                    if (!$rows) {
-                        echo "None yet";
-                    } else {
-                        foreach ($rows as $r) {
-                            echo '<div><strong>'
-                                 . htmlspecialchars($r['name'])
-                                 . ':</strong> '
-                                 . ($r['answer'] ? nl2br(htmlspecialchars($r['answer'])) : "<em>No answer</em>")
-                                 . '</div>';
+                        if (!$rows) {
+                            echo "<em>No participants yet.</em>";
+                        } else {
+                            foreach ($rows as $r) {
+                                echo "<div><strong>"
+                                    . htmlspecialchars($r['name'])
+                                    . ":</strong> "
+                                    . ($r['answer']
+                                        ? nl2br(htmlspecialchars($r['answer']))
+                                        : "<em>No answer</em>")
+                                    . "</div>";
+                            }
                         }
-                    }
-                    ?>
-                </td>
-            </tr>
+                        ?>
+                    </td>
+                </tr>
             <?php endforeach; ?>
         </table>
     </div>
